@@ -1,10 +1,12 @@
 # UI Micro-Interactions — Reference Implementations
 
-All 10 patterns from the [Braxton Bruzzy findings](https://facebook.com/reel/2286968352177796/), ordered by practical utility tier. Examples use minimal React/TypeScript + CSS and rely on tokens from [tokens.css](./tokens.css).
+Reference code for the 10 signature patterns from the [Braxton Bruzzy findings](https://facebook.com/reel/2286968352177796/) (ordered by practical utility tier), plus core copy-paste recipes spanning Categories 1–6 of [catalog.md](./catalog.md). Examples use minimal React/TypeScript + CSS and consume tokens from [tokens.css](./tokens.css).
 
 ---
 
 ## Helper: Dynamic `prefers-reduced-motion` Hook
+
+Listens to live OS preference changes (not just mount time) so animations stop immediately when the user enables Reduce Motion mid-session.
 
 ```ts
 import { useEffect, useState } from "react";
@@ -33,12 +35,13 @@ export function usePrefersReducedMotion(): boolean {
 
 ### 1. Hold to Confirm
 
-Replaces intrusive delete confirmation modals with a deliberate, cancelable press-and-hold gesture.
+Replaces intrusive confirmation modals with a deliberate, cancelable press-and-hold gesture.
 
-- **Duration:** `1000–1400ms` (too short causes accidents; too long feels broken).
-- **Cancel triggers:** `pointerup`, `pointerleave`, `pointercancel`, `keyup`, `blur`.
-- **Keyboard:** Hold `Space` or `Enter`; always ignore `event.repeat`.
-- **Reduced motion:** Keep the hold duration and fill progress (safety behavior), disable bounce/shake.
+- **Duration:** `1000–1400ms` (default `--mi-duration-hold: 1200ms`); too short triggers accidents, too long feels broken.
+- **Cancel triggers:** `pointerup`, `pointerleave`, `pointercancel`, `keyup`, `blur`, and unmount cleanup.
+- **Pointer safety:** Start only on primary button (`e.button === 0`). Keep `onPointerLeave={cancel}` as a fallback when pointer capture is unavailable or lost.
+- **Keyboard:** Hold `Space` or `Enter`; always ignore `event.repeat` so auto-repeat cannot restart the timer.
+- **Reduced motion:** Keep the full hold duration and linear fill progress (safety behavior); disable any shake or bounce.
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -82,13 +85,15 @@ export function HoldToConfirm({
       type="button"
       className="mi-hold"
       data-state={state}
+      // Component-local override; falls back to --mi-duration-hold from tokens.css.
       style={{ ["--mi-hold-ms" as string]: `${durationMs}ms` }}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
+        e.currentTarget.setPointerCapture?.(e.pointerId);
         start();
       }}
       onPointerUp={cancel}
+      onPointerLeave={cancel}
       onPointerCancel={cancel}
       onBlur={cancel}
       onKeyDown={(e) => {
@@ -114,6 +119,7 @@ export function HoldToConfirm({
 ```css
 .mi-hold {
   position: relative;
+  min-height: var(--mi-touch-min);
   overflow: hidden;
   isolation: isolate;
   touch-action: none;
@@ -127,6 +133,7 @@ export function HoldToConfirm({
   opacity: 0.22;
   transform: scaleX(0);
   transform-origin: left center;
+  /* Fast retract on early release; not tied to --mi-duration-hold. */
   transition: transform 180ms var(--mi-ease-out);
 }
 .mi-hold[data-state="holding"] .mi-hold__fill {
@@ -143,10 +150,12 @@ export function HoldToConfirm({
 
 ### 2. Skeleton Handoff
 
-Overlaps the skeleton placeholder and loaded content in the **exact same grid cell** so geometry never shifts during handoff.
+Stacks the skeleton placeholder and loaded content in the **exact same CSS Grid cell** so geometry never shifts (`CLS = 0`).
 
-- **Key rule:** Shimmer animates `transform: translateX()`, not `background-position`.
-- **Reduced motion:** Stop shimmer sweep and swap via instant/short opacity only.
+- **GPU rule:** Shimmer animates `transform: translateX()`, never `background-position`.
+- **Accessibility:** Set `aria-busy="true"` while loading and `"false"` once loaded; keep skeleton decorative (`aria-hidden="true"`).
+- **Reduced motion:** Stop the shimmer sweep (`animation: none`) and fade/swap without `translateY`.
+- **Local vars:** `--skeleton-base` and `--skeleton-sheen` are component-level theme overrides with built-in fallbacks (not global tokens in `tokens.css`).
 
 ```css
 .mi-handoff {
@@ -208,17 +217,18 @@ Overlaps the skeleton placeholder and loaded content in the **exact same grid ce
 
 ### 3. Button to Progress
 
-Single control transitions `idle → loading → success/error → idle` without moving neighboring toolbar controls.
+Single control transitions `idle → loading → done/error → idle` without shifting neighboring controls.
 
-- **Layout stability:** Wrap inside a fixed/min-width container matching the idle button footprint.
-- **Double-submit safety:** Set `disabled` or ignore clicks while `state === "loading"`; set `aria-busy="true"`.
-- **Reduced motion:** Keep button height full; render flat progress bar/fill + percentage text.
+- **Layout stability:** Wrap inside a fixed/min-width container matching the idle button footprint (`min-height: var(--mi-touch-min)`).
+- **Double-submit & ARIA:** Set `disabled` and `aria-busy="true"` while `state === "loading"`; expose `role="progressbar"` (`aria-valuemin="0"`, `aria-valuemax="100"`, `aria-valuenow` only when progress is real — omit for indeterminate). Announce `done`/`error` via `aria-live="polite"`.
+- **Local var:** `--progress` is a unitless `0..1` fraction updated from real bytes/steps (defaults to `0`).
+- **Reduced motion:** Keep shell at full `44px` height; render a flat progress fill + numeric `%` text.
 
 ```css
 .mi-btn-prog {
   position: relative;
   min-width: 168px;
-  height: 44px;
+  height: var(--mi-touch-min);
   display: inline-grid;
   place-items: center;
 }
@@ -226,7 +236,7 @@ Single control transitions `idle → loading → success/error → idle` without
   position: relative;
   overflow: hidden;
   width: 100%;
-  height: 44px;
+  height: var(--mi-touch-min);
   border-radius: 999px;
   display: grid;
   place-items: center;
@@ -246,7 +256,7 @@ Single control transitions `idle → loading → success/error → idle` without
 }
 @media (prefers-reduced-motion: reduce) {
   .mi-btn-prog[data-state="loading"] .mi-btn-prog__shell {
-    height: 44px; /* no morph resize; keep clear label + fill */
+    height: var(--mi-touch-min); /* no morph resize; keep clear label + inline fill */
   }
 }
 ```
@@ -255,11 +265,13 @@ Single control transitions `idle → loading → success/error → idle` without
 
 ### 4. Origin-Aware Menu
 
-Anchors `transform-origin` to the trigger corner so menus visually unfold from the control that opened them.
+Anchors `transform-origin` to the trigger so the menu unfolds visually from the control that opened it.
 
-- **Start scale:** `0.92` (never `0`).
-- **Timing:** Open `160ms` ease-out, close `110ms` ease-in.
-- **Accessibility:** `aria-expanded`, `aria-controls`, `Escape` closes and restores focus to trigger.
+- **Start scale:** `--mi-menu-scale-from` (`0.92`, never `0`).
+- **Timing:** Open `--mi-duration-fast` (`150ms`) ease-out; close `--mi-duration-instant` (`90ms`) ease-in.
+- **Accessibility:** Wire `aria-expanded` and `aria-controls` on the trigger; close on `Escape` or outside click and restore focus to the trigger.
+- **Reduced motion:** `tokens.css` sets `--mi-menu-scale-from: 1` while keeping `--mi-duration-instant` (`90ms`) so menus fade briefly with zero scale travel.
+- **Local var:** `--mi-origin` is computed dynamically per open event (falls back to `top right`).
 
 ```css
 .mi-menu {
@@ -281,7 +293,7 @@ Anchors `transform-origin` to the trigger corner so menus visually unfold from t
 }
 ```
 
-Compute dynamic origin when trigger placement varies (e.g., viewport-flipped popovers):
+Call `setMenuOrigin(trigger, menu)` immediately before setting `data-open="true"` so viewport-flipped menus stay anchored accurately:
 
 ```ts
 function setMenuOrigin(trigger: HTMLElement, menu: HTMLElement) {
@@ -299,10 +311,12 @@ function setMenuOrigin(trigger: HTMLElement, menu: HTMLElement) {
 
 ### 5. Toggle Squash
 
-Switch knob elongates briefly mid-flight, then settles back into a circle.
+Switch knob elongates briefly mid-flight (`--mi-toggle-stretch: 1.28`), then settles back to a circle.
 
-- **Accessibility:** `<button role="switch" aria-checked={checked}>`.
-- **Technique:** Keyframe stretch on `width` or `scaleX` (with origin pinned to trailing edge) paired with `translateX`.
+- **Accessibility:** `<button type="button" role="switch" aria-checked={checked}>` with visible label or `aria-label`; native `<button>` handles `Space`/`Enter` toggling. Keep clickable area `≥44px` tall via outer padding even when the visual track is `32px`.
+- **Edge math:** Knob widens from `24px → 30px` (`+6px`) on `:active`. When checked, `translateX` shifts from `24px → 18px` (`24 - 6 = 18px`) so the right edge stays flush inside the track.
+- **Brief taps:** To trigger squash on quick clicks as well as sustained presses, run a Web Animations API keyframe `scaleX: [1, 1.28, 1]` when `!prefersReducedMotion`.
+- **Reduced motion:** Disable `:active` width stretch and keyframe squash; knob slides/snaps cleanly at `24px` width.
 
 ```css
 .mi-toggle {
@@ -331,15 +345,26 @@ Switch knob elongates briefly mid-flight, then settles back into a circle.
 .mi-toggle[aria-checked="true"]:active .mi-toggle__knob {
   transform: translateX(18px);
 }
+@media (prefers-reduced-motion: reduce) {
+  .mi-toggle:active .mi-toggle__knob {
+    width: 24px;
+  }
+  .mi-toggle[aria-checked="true"]:active .mi-toggle__knob {
+    transform: translateX(24px);
+  }
+}
 ```
-
-For animated mid-flight stretch on click/toggle change (even on brief taps), trigger a `squash` animation class or Web Animation API keyframe on `scaleX: [1, 1.28, 1]`. Disable squash under `prefers-reduced-motion`.
 
 ---
 
 ### 6. Tab Pill Glide
 
-Asymmetric transition delays make the **leading edge** dart ahead while the **trailing edge** catches up.
+Asymmetric transition delays send the **leading edge** ahead (`--mi-pill-lead`: `220ms`, `0ms` delay) while the **trailing edge** catches up (`--mi-pill-trail`: `280ms`, `75ms` delay).
+
+- **Accessibility:** Wrap in `role="tablist"` with `role="tab"`, `aria-selected`, and roving `tabindex` (`ArrowLeft`/`ArrowRight` move focus + selection).
+- **Initial mount & resize:** Position the pill with `transition: none` on first mount and inside a `ResizeObserver` callback (restore transitions on the next `requestAnimationFrame`) so the pill never lags or flies in from `0`.
+- **Reduced motion:** `tokens.css` collapses both `--mi-pill-lead` and `--mi-pill-trail` to `1ms linear 0ms`.
+- **Local vars:** `--left-transition` and `--right-transition` are set dynamically by `updateTabPill`.
 
 ```ts
 function updateTabPill(
@@ -380,13 +405,16 @@ function updateTabPill(
 }
 ```
 
-Always attach a `ResizeObserver` on the tab container to snap (`transition: none` for one frame) on viewport resize so the pill stays aligned without lagging.
-
 ---
 
 ### 7. Search Expand
 
-Unfolds a compact icon into a full input tray using CSS Grid `0fr → 1fr` (no hardcoded magic widths).
+Unfolds an icon trigger into an input tray via CSS Grid `0fr → 1fr` (no hardcoded animated container widths).
+
+- **Open:** Set `data-open="true"`, `aria-expanded="true"` on the icon button, and call `input.focus({ preventScroll: true })`.
+- **Close:** Collapse on `Escape` or `blur` **only when** `input.value.trim() === ""` (if non-empty, keep user text until cleared or explicitly closed), and restore focus to the icon button.
+- **Accessibility:** Label the icon button (`aria-label="Open search"`, `aria-controls="search-tray"`) and give the `<input>` a label or `aria-label="Search"`.
+- **Reduced motion:** `--mi-duration-base` and `--mi-duration-fast` collapse to `1ms`, toggling tray visibility immediately while preserving focus behavior.
 
 ```css
 .mi-search {
@@ -416,19 +444,16 @@ Unfolds a compact icon into a full input tray using CSS Grid `0fr → 1fr` (no h
 }
 ```
 
-- Open: set `data-open="true"` and call `input.focus({ preventScroll: true })`.
-- Close on `Escape` or blur when `input.value.trim() === ""`, restoring focus to the icon button.
-
 ---
 
 ## Tier 3 — Delight & Polish (Gate Behind `prefers-reduced-motion: no-preference`)
 
 ### 8. Magnetic Button
 
-Button leans toward the cursor (`0.22×`); inner label moves slightly further (`0.34×`) for subtle layered depth.
+Button body leans toward the cursor (`0.22×`, clamped `±10px`); inner label shifts an additional `0.14×` relative (clamped `±5px`) for `0.36×` / `±15px` combined depth — matching `--mi-magnetic-body-max: 10px` and `--mi-magnetic-label-max: 15px` in `tokens.css`.
 
-- **Guard:** Fine pointers only (`window.matchMedia("(hover: hover) and (pointer: fine)")`) AND not reduced motion.
-- **Clamp:** Keep body translation `≤ 10px` and label `≤ 15px` so the clickable box never feels slippery.
+- **Guard:** Fine pointers only (`(hover: hover) and (pointer: fine)`) AND not reduced motion.
+- **Cleanup:** Reset transforms on `pointerleave` and `pointercancel`, and remove all listeners on unmount.
 
 ```ts
 function attachMagnetic(btn: HTMLElement, label: HTMLElement) {
@@ -444,7 +469,7 @@ function attachMagnetic(btn: HTMLElement, label: HTMLElement) {
     const dx = e.clientX - (r.left + r.width / 2);
     const dy = e.clientY - (r.top + r.height / 2);
     btn.style.transform = `translate3d(${clamp(dx * 0.22, 10)}px, ${clamp(dy * 0.22, 10)}px, 0)`;
-    label.style.transform = `translate3d(${clamp(dx * 0.14, 6)}px, ${clamp(dy * 0.14, 6)}px, 0)`;
+    label.style.transform = `translate3d(${clamp(dx * 0.14, 5)}px, ${clamp(dy * 0.14, 5)}px, 0)`;
   };
 
   const reset = () => {
@@ -454,23 +479,27 @@ function attachMagnetic(btn: HTMLElement, label: HTMLElement) {
 
   btn.addEventListener("pointermove", onMove);
   btn.addEventListener("pointerleave", reset);
+  btn.addEventListener("pointercancel", reset);
   return () => {
     btn.removeEventListener("pointermove", onMove);
     btn.removeEventListener("pointerleave", reset);
+    btn.removeEventListener("pointercancel", reset);
   };
 }
 ```
-
-Note: because `label` is inside `btn`, `0.22 + 0.14 = 0.36` total relative movement!
 
 ---
 
 ### 9. Velocity Tilt
 
-Tilts a draggable card proportional to smoothed horizontal pointer velocity `vx`.
+Tilts a draggable card proportional to smoothed horizontal pointer velocity `vx` (`px/ms`).
+
+- **Pivot:** Set `transform-origin: 50% 20%` so the card swings naturally from its upper grip point.
+- **Clamp & stop:** Clamp target tilt to `±12deg` (`--mi-tilt-max`), decay on release (`* 0.84`), and cancel `requestAnimationFrame` once `!dragging && Math.abs(currentTilt) <= 0.05`. Also call `cancelAnimationFrame(rafId)` on unmount.
+- **Reduced motion:** Keep `rotate(0deg)` while allowing `translate3d` drag translation to work normally.
 
 ```ts
-// Inside drag loop:
+// Inside pointermove drag handler:
 const now = performance.now();
 const dt = Math.max(now - lastTime, 1);
 const vx = (e.clientX - lastX) / dt; // px/ms
@@ -478,9 +507,9 @@ targetTilt = Math.max(-12, Math.min(12, vx * 10));
 lastX = e.clientX;
 lastTime = now;
 
-// Inside rAF tick:
+// Inside rAF tick (posX, posY, dragging, reduced in component scope):
 currentTilt += (targetTilt - currentTilt) * 0.22;
-if (!dragging) targetTilt *= 0.84; // spring settle to 0
+if (!dragging) targetTilt *= 0.84; // exponential settle toward 0deg
 card.style.transform = `translate3d(${posX}px, ${posY}px, 0) rotate(${reduced ? 0 : currentTilt}deg)`;
 
 if (dragging || Math.abs(currentTilt) > 0.05) {
@@ -491,21 +520,22 @@ if (dragging || Math.abs(currentTilt) > 0.05) {
 }
 ```
 
-Use `transform-origin: 50% 20%` so the card swings naturally from its upper grip point.
-
 ---
 
 ### 10. Liquid Heart
 
 Inline SVG heart outline serves as a `<clipPath>` over an animated rising wave `<path>`.
 
-- Toggle ON: Wave rises from below the clip (`y = 28 → -4`) while translating horizontally across two sine crests, settling smoothly. Optional short `scale(1 → 1.16 → 1)` pop on the icon container.
-- Toggle OFF: Fill drops back or fades cleanly; stroke stays crisp at all frames.
-- Reduced motion: Immediately toggle solid fill color (`fill: currentColor`) with zero wave or scale animation.
+- **Accessibility:** Wrap in `<button type="button" aria-pressed={liked} aria-label="Save to favorites">` with `aria-hidden="true"` on the `<svg>`.
+- **Multiple instances:** Generate a unique `<clipPath id>` per mounted component (e.g., React `useId()`) so duplicate IDs never collide across cards.
+- **Toggle ON:** Translate `.mi-heart__liquid` from `translateY(28px)` to `translateY(-4px)` while shifting `.mi-heart__wave` horizontally across two sine crests; keep outer stroke crisp at every frame.
+- **Toggle OFF:** Drop or fade liquid fill cleanly.
+- **Reduced motion:** Switch solid `fill: currentColor` instantly (`1ms`); zero wave rise, horizontal drift, or scale pop.
 
 ```svg
 <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
   <defs>
+    <!-- Replace with a unique ID per instance (e.g. React useId()) when repeated -->
     <clipPath id="mi-heart-clip">
       <path d="M12 20.4s-7.4-4.7-9.6-9C.9 8.2 2.9 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.9 1.5-1.8 3.1-2.9 5.2-2.9 3.9 0 5.9 3.7 4.4 6.9-2.2 4.3-9.6 9-9.6 9z" />
     </clipPath>
@@ -529,14 +559,18 @@ Inline SVG heart outline serves as a `<clipPath>` over an animated rising wave `
 
 ## Additional Core Recipes Across Categories 1–6
 
-See [catalog.md](./catalog.md) for the complete 60-item checklist.
+Pair these copy-paste helpers with the full 60-item checklist in [catalog.md](./catalog.md).
 
 ### Press Feedback (#5) & Card Lift on Hover (#49)
+
+- Reduced motion collapses `--mi-press-scale` to `1` and `--mi-lift-y` to `0px`; pair with border/background contrast shifts so `:active` and `:hover` states remain clearly legible.
 
 ```css
 .mi-pressable {
   min-height: var(--mi-touch-min);
-  transition: transform var(--mi-duration-press) var(--mi-ease-out);
+  transition:
+    transform var(--mi-duration-press) var(--mi-ease-out),
+    background-color var(--mi-duration-press) var(--mi-ease-out);
 }
 .mi-pressable:active {
   transform: scale(var(--mi-press-scale));
@@ -558,39 +592,53 @@ See [catalog.md](./catalog.md) for the complete 60-item checklist.
 
 ### Copy Button → "Copied" (#8)
 
-```tsx
-async function copyText(text: string, onState: (s: "idle" | "copied" | "error") => void) {
+Clears any pending reset timer before scheduling the next one so rapid double-clicks never clear `"Copied"` early. Render the status label inside `aria-live="polite"` (or a dedicated sr-only live region).
+
+```ts
+let copyTimer: number | null = null;
+
+async function copyText(
+  text: string,
+  onState: (s: "idle" | "copied" | "error") => void
+) {
+  if (copyTimer !== null) window.clearTimeout(copyTimer);
   try {
     await navigator.clipboard.writeText(text);
     onState("copied");
-    window.setTimeout(() => onState("idle"), 1800);
+    copyTimer = window.setTimeout(() => onState("idle"), 1800);
   } catch {
     onState("error");
-    window.setTimeout(() => onState("idle"), 2400);
+    copyTimer = window.setTimeout(() => onState("idle"), 2400);
   }
 }
 ```
 
-Always render the button with `aria-live="polite"` (or a separate sr-only live region) so screen readers hear `"Copied"`.
-
 ### Auto-Hiding Sticky Header (#14)
 
+Keeps the header visible while near the top (`<=80px`), scrolling upward, or whenever keyboard focus is inside (`:focus-within`) so Tab users never land on an off-screen control.
+
 ```ts
-let lastY = window.scrollY;
-window.addEventListener("scroll", () => {
-  const y = window.scrollY;
-  if (y < 80 || y < lastY) {
-    header.dataset.hidden = "false";
-  } else if (y - lastY > 6) {
-    header.dataset.hidden = "true";
-  }
-  lastY = y;
-}, { passive: true });
+header.dataset.hidden = "false";
+let lastY = Math.max(0, window.scrollY);
+
+window.addEventListener(
+  "scroll",
+  () => {
+    const y = Math.max(0, window.scrollY); // ignore iOS negative overscroll
+    if (y <= 80 || y < lastY || header.matches(":focus-within")) {
+      header.dataset.hidden = "false";
+    } else if (y - lastY > 6) {
+      header.dataset.hidden = "true";
+    }
+    lastY = y;
+  },
+  { passive: true }
+);
 ```
 
-Keep header visible whenever it contains `:focus-within` so keyboard users never tab into an off-screen control.
-
 ### Persistent Floating Label (#23)
+
+Requires `<label for="...">` paired with a **single-space** `placeholder=" "` so CSS `:placeholder-shown` detects empty vs. filled inputs reliably. Never remove the `<label>` in favor of placeholder text.
 
 ```css
 .mi-field { position: relative; }
@@ -616,6 +664,8 @@ Keep header visible whenever it contains `:focus-within` so keyboard users never
 
 ### Gentle Shake on Invalid Submit (#30)
 
+Always pair with `firstInvalidEl.focus()`, `aria-invalid="true"`, and an `aria-describedby` message explaining *how* to fix the error (#22). Remove `.mi-invalid-shake` on `animationend` so repeated invalid submits re-trigger cleanly.
+
 ```css
 @keyframes mi-shake {
   0%, 100% { transform: translateX(0); }
@@ -630,15 +680,15 @@ Keep header visible whenever it contains `:focus-within` so keyboard users never
 }
 ```
 
-Always pair with `firstInvalidEl.focus()` and an `aria-describedby` message explaining *how* to fix the error (#22).
-
 ### Undo Toast (#34)
 
-- Apply reversible change immediately (optimistic update #32).
-- Start a `5000–7000ms` auto-dismiss timer; pause on `pointerenter` and `focusin`, resume on leave.
-- Render inside `role="status"` + `aria-live="polite"`; never steal keyboard focus abruptly.
+- Apply reversible changes immediately (optimistic update #32).
+- Auto-dismiss after `5000–8000ms` (default `6000ms`). On `pointerenter` or `focusin`, clear the timer and store `remainingMs`; on leave/blur, schedule a new timeout for `remainingMs`.
+- Render inside `role="status"` + `aria-live="polite"` with a keyboard-focusable `"Undo"` button; never steal focus on show.
 
 ### Smooth Accordion Expansion (#48)
+
+Pair with `<button aria-expanded="true|false" aria-controls="panel-id">` and set `inert` (or `hidden`) on collapsed panels so hidden controls stay out of the Tab order. Rotate the chevron icon `180deg` when open; under reduced motion, `--mi-duration-base: 1ms` snaps cleanly.
 
 ```css
 .mi-accordion__panel {
@@ -656,6 +706,8 @@ Always pair with `firstInvalidEl.focus()` and an `aria-describedby` message expl
 
 ### Accessible Tooltip on Hover & Focus (#59)
 
+Give the tooltip `role="tooltip"` with a unique `id`, link the trigger via `aria-describedby`, and dismiss on `Escape` (toggle a `data-dismissed="true"` flag reset on `blur`/`pointerleave`) without stealing focus.
+
 ```css
 .mi-tooltip-wrap { position: relative; display: inline-flex; }
 .mi-tooltip {
@@ -669,11 +721,9 @@ Always pair with `firstInvalidEl.focus()` and an `aria-describedby` message expl
     opacity var(--mi-duration-fast) var(--mi-ease-out),
     transform var(--mi-duration-fast) var(--mi-ease-out);
 }
-.mi-tooltip-wrap:hover .mi-tooltip,
-.mi-tooltip-wrap:focus-within .mi-tooltip {
+.mi-tooltip-wrap:hover .mi-tooltip:not([data-dismissed="true"]),
+.mi-tooltip-wrap:has(:focus-visible) .mi-tooltip:not([data-dismissed="true"]) {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
 ```
-
-Link trigger to tooltip with `aria-describedby` and hide on `Escape`.

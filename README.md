@@ -1,6 +1,6 @@
 # ui-micro-interactions — 60-Pattern UI Polish & Accessibility AI Skill
 
-> **Expanded from findings in the [Facebook Reel by Braxton Bruzzy](https://facebook.com/reel/2286968352177796/)** (posted 24 Dec 2026, 6:32 PM IST · Public · 14 comments) into a complete **60-item UI micro-interaction & accessibility standard** for coding agents and product teams.
+> **Expanded from findings in the [Facebook Reel by Braxton Bruzzy](https://facebook.com/reel/2286968352177796/)** (posted 24 Dec 2026, 6:32 PM IST · Public · 14 comments) into a **60-item UI micro-interaction & accessibility standard** for coding agents and product teams.
 
 [![agentskills.io compatible](https://img.shields.io/badge/agentskills.io-compatible-brightgreen)](https://agentskills.io)
 [![Works with Antigravity](https://img.shields.io/badge/Google%20Antigravity-supported-4285F4)](https://developers.google.com/gemini)
@@ -11,11 +11,11 @@
 
 ## Priority Philosophy
 
-Not all polish carries equal value. Build **utility, clarity, safety, and accessibility first**; gate decorative delight behind `prefers-reduced-motion: no-preference` and fine-pointer checks:
+Ship **utility, safety, and accessibility first**. Gate decorative delight behind `prefers-reduced-motion: no-preference` and `@media (hover: hover) and (pointer: fine)`:
 
-- **T1 — Utility / Safety / A11y:** Hold to confirm, skeleton handoff, button→progress, origin-aware menus, inline validation, undo toasts, focus rings, 44–48 px touch targets, contrast.
-- **T2 — Continuity / Forms:** Toggle squash, tab pill glide, search expand, auto-hiding header, bottom sheet swipe, drag reorder, smooth accordion.
-- **T3 — Delight / Polish:** Magnetic buttons, velocity tilt, liquid heart, shared element transitions, confetti for rare milestones, card hover lift, animated theme switch.
+- **T1 — Utility, Safety & A11y:** Hold to confirm, skeleton handoff, button→progress, origin-aware menus, inline validation, undo toasts, focus rings, 44–48px touch targets, contrast.
+- **T2 — Continuity & Forms:** Toggle squash, tab pill glide, search expand, auto-hiding header, bottom sheet swipe, drag reorder, smooth accordion.
+- **T3 — Delight & Polish:** Magnetic buttons, velocity tilt, liquid heart, shared element transitions, confetti for rare milestones, card hover lift, animated theme switch.
 
 ---
 
@@ -28,9 +28,12 @@ Not all polish carries equal value. Build **utility, clarity, safety, and access
 | **Forms** | `#21–#30` | Inline blur validation, fix-focused errors, floating labels, show/hide password, live checklist, mobile keyboards, autofill/masks, autosave, char counter, gentle shake |
 | **Loading & Feedback** | `#31–#40` | Skeleton fade, optimistic updates, real progress %, undo toast, empty states, error retry, offline/reconnected banners, blurred LQIP, pull to refresh, animated badges |
 | **Gestures & Delight** | `#41–#50` | Velocity tilt, liquid heart, swipe rows, drag reorder, long-press previews, haptics, milestone confetti, smooth accordion, card hover lift, animated theme switch |
-| **Accessibility** | `#51–#60` | Reduced motion, focus rings, 44–48 px targets, contrast, not color alone, icon labels, full keyboard nav, scalable text, focus+hover tooltips, 150–300 ms budget |
+| **Accessibility** | `#51–#60` | Reduced motion, focus rings, 44–48px targets, contrast, not color alone, icon labels, full keyboard nav, scalable text, focus+hover tooltips, 150–300ms budget |
 
-Full matrix: [`skills/ui-micro-interactions/references/catalog.md`](./skills/ui-micro-interactions/references/catalog.md)
+Reference files:
+- Full 60-item matrix: [`skills/ui-micro-interactions/references/catalog.md`](./skills/ui-micro-interactions/references/catalog.md)
+- Copy-paste React/TypeScript/CSS recipes: [`skills/ui-micro-interactions/references/patterns.md`](./skills/ui-micro-interactions/references/patterns.md)
+- Motion tokens & reduced-motion guards: [`skills/ui-micro-interactions/references/tokens.css`](./skills/ui-micro-interactions/references/tokens.css)
 
 ---
 
@@ -39,7 +42,7 @@ Full matrix: [`skills/ui-micro-interactions/references/catalog.md`](./skills/ui-
 Open [`demo/index.html`](./demo/index.html) directly in any browser (zero build step, zero dependencies) to:
 - Try live demos across **all 6 categories** (including `Cmd/Ctrl+K` command palette, auto-hiding header, password checklist, undo toast, offline banner, velocity tilt, liquid heart, and hover/focus tooltips).
 - Toggle **Reduced motion** and **Dark / Light theme** in real time.
-- Use the built-in **60-item Audit Checklist** (saved in `localStorage`) when reviewing any interface.
+- Track audits with the built-in **60-item Audit Checklist** (saved in `localStorage`).
 
 ---
 
@@ -82,4 +85,4 @@ cp -r skills/ui-micro-interactions ~/.claude/skills/ui-micro-interactions
 ## Source
 
 - Initial 10 findings: [Facebook Reel by Braxton Bruzzy](https://facebook.com/reel/2286968352177796/) (24 Dec 2026, 6:32 PM IST · Public · 14 comments)
-- Expanded to 60 items across 6 categories including mandatory WCAG & motion-budget accessibility guidelines.
+- Expanded to 60 items across 6 categories, including mandatory WCAG and motion-budget accessibility guidelines.

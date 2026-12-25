@@ -1,18 +1,24 @@
 /* UI Micro-Interactions — Motion Tokens, Touch Targets & Reduced-Motion Guards
- * Import once at your app root. Respects OS preference and optional
- * [data-reduced-motion="true"] attribute for live testing / user override.
+ * Import once at your app root. Honors OS prefers-reduced-motion and optional
+ * [data-reduced-motion="true"] attribute for live testing / in-app override.
+ *
+ * Tokens that intentionally STAY ACTIVE under reduced motion:
+ * - --mi-duration-hold (1200ms): safety timer preventing accidental destructive actions.
+ * - --mi-duration-instant (90ms): brief non-spatial opacity fade for abrupt mount/unmount comfort.
+ * - --mi-touch-min / --mi-focus-width / --mi-focus-offset: mandatory a11y sizing, not motion.
+ * - --mi-ease-*: easing curves are harmless once motion durations collapse to 1ms.
  */
 
 :root {
-  /* Durations (most UI transitions: 150–300ms) */
-  --mi-duration-instant: 90ms;
+  /* Durations (standard UI feedback: 150–300ms) */
+  --mi-duration-instant: 90ms;   /* kept in reduced motion for subtle opacity-only fades */
   --mi-duration-press: 100ms;
   --mi-duration-fast: 150ms;
   --mi-duration-base: 240ms;
   --mi-duration-slow: 300ms;
   --mi-duration-morph: 340ms;
   --mi-duration-shake: 360ms;
-  --mi-duration-hold: 1200ms;
+  --mi-duration-hold: 1200ms;    /* kept in reduced motion — destructive safety timer */
 
   /* Easing Curves */
   --mi-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -32,16 +38,16 @@
   --mi-menu-scale-from: 0.92;
   --mi-toggle-stretch: 1.28;
   --mi-magnetic-body-max: 10px;
-  --mi-magnetic-label-max: 15px;
+  --mi-magnetic-label-max: 15px; /* combined max (10px body + 5px relative label) */
   --mi-tilt-max: 12deg;
 
-  /* Accessibility Defaults */
+  /* Mandatory Accessibility Defaults (unchanged under reduced motion) */
   --mi-touch-min: 44px;
   --mi-focus-width: 2px;
   --mi-focus-offset: 2px;
 }
 
-/* Global Reduced-Motion Override (OS setting) */
+/* Global Reduced-Motion Override (OS preference) */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --mi-duration-press: 1ms;
@@ -59,11 +65,12 @@
     --mi-magnetic-body-max: 0px;
     --mi-magnetic-label-max: 0px;
     --mi-tilt-max: 0deg;
-    /* Note: --mi-duration-hold intentionally stays intact for safety! */
+    /* Intentionally kept active: --mi-duration-hold (safety), --mi-duration-instant (opacity fade),
+       and --mi-touch-min / --mi-focus-width / --mi-focus-offset (accessibility). */
   }
 }
 
-/* Opt-in Simulation / In-App Toggle */
+/* In-App Reduced-Motion Override (mirrors the OS block above) */
 [data-reduced-motion="true"] {
   --mi-duration-press: 1ms;
   --mi-duration-fast: 1ms;
@@ -80,4 +87,5 @@
   --mi-magnetic-body-max: 0px;
   --mi-magnetic-label-max: 0px;
   --mi-tilt-max: 0deg;
+  /* Intentionally kept active: --mi-duration-hold, --mi-duration-instant, and a11y layout tokens. */
 }

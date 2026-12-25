@@ -1,1 +1,7 @@
-Always refer to @skills/ui-micro-interactions/SKILL.md (and its 60-item catalog in references/catalog.md) when building, polishing, or auditing UI micro-interactions, forms, loading states, gestures, or accessibility guards.
+Use @skills/ui-micro-interactions/SKILL.md for UI micro-interactions, transitions, buttons, menus, forms, loading/error states, gestures, tooltips, or accessibility work.
+References:
+- 60-item catalog: skills/ui-micro-interactions/references/catalog.md
+- Recipes: skills/ui-micro-interactions/references/patterns.md
+- Tokens & reduced-motion guards: skills/ui-micro-interactions/references/tokens.css
+- Interactive playground & audit checklist: demo/index.html
+Rules: Ship T1 (utility, safety, WCAG #51–#60) before T2 (continuity) and T3 (delight). Keep transitions 150–300ms (1000–1400ms for holds), animate compositor properties only, enforce prefers-reduced-motion: reduce (keep --mi-duration-hold), and gate T3 pointer effects on @media (hover: hover) and (pointer: fine).

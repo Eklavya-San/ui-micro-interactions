@@ -351,14 +351,14 @@
       .menu-pop {
         position: absolute; top: calc(100% + 8px); min-width: 158px; padding: 6px; border-radius: 14px;
         background: var(--card); border: 1px solid var(--border-strong); box-shadow: var(--shadow); z-index: 20;
-        opacity: 0; transform: scale(var(--mi-menu-scale-from)); pointer-events: none;
-        transition: opacity var(--mi-duration-instant) var(--mi-ease-in), transform var(--mi-duration-instant) var(--mi-ease-in);
+        opacity: 0; transform: scale(var(--mi-menu-scale-from)); pointer-events: none; visibility: hidden;
+        transition: opacity var(--mi-duration-instant) var(--mi-ease-in), transform var(--mi-duration-instant) var(--mi-ease-in), visibility 0s linear var(--mi-duration-instant);
       }
       .menu-pop.left { left: 0; transform-origin: top left; }
       .menu-pop.right { right: 0; transform-origin: top right; }
       .menu-pop[data-open="true"] {
-        opacity: 1; transform: scale(1); pointer-events: auto;
-        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
+        opacity: 1; transform: scale(1); pointer-events: auto; visibility: visible;
+        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out), visibility 0s;
       }
       .menu-item { width: 100%; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 8px 10px; border-radius: 8px; font: 500 13px/1.2 var(--font); cursor: pointer; }
       .menu-item:hover { background: var(--inset); }
@@ -471,23 +471,25 @@
         transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
       }
       .tt-wrap:hover .tt-box, .tt-wrap:focus-within .tt-box { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .tt-wrap[data-dismissed="true"] .tt-box { opacity: 0; pointer-events: none; }
 
       /* Toast (#34) */
       .toast-host { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none; }
       .toast {
         display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border-strong);
         border-radius: 999px; padding: 10px 10px 10px 18px; box-shadow: var(--shadow); font-size: 13px;
-        opacity: 0; transform: translateY(14px); pointer-events: none;
-        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
+        opacity: 0; transform: translateY(14px); pointer-events: none; visibility: hidden;
+        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out), visibility 0s linear var(--mi-duration-fast);
       }
-      .toast[data-open="true"] { opacity: 1; transform: translateY(0); pointer-events: auto; }
+      .toast[data-open="true"] { opacity: 1; transform: translateY(0); pointer-events: auto; visibility: visible; transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out), visibility 0s; }
 
       /* Command Palette (#18) */
       .cmd-backdrop {
         position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.55); display: grid; place-items: start center;
-        padding-top: 12vh; opacity: 0; pointer-events: none; transition: opacity var(--mi-duration-fast) var(--mi-ease-out);
+        padding-top: 12vh; opacity: 0; pointer-events: none; visibility: hidden;
+        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), visibility 0s linear var(--mi-duration-fast);
       }
-      .cmd-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+      .cmd-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity var(--mi-duration-fast) var(--mi-ease-out), visibility 0s; }
       .cmd-modal {
         width: min(520px, 100% - 32px); background: var(--card); border: 1px solid var(--border-strong);
         border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
@@ -524,11 +526,11 @@
           <h1>UI Micro-Interactions · 60 Patterns</h1>
         </div>
         <div class="controls">
-          <button id="cmdOpenBtn" class="pill-btn" type="button">⌘K Palette</button>
-          <button id="motionToggle" class="pill-btn" type="button" aria-pressed="false">
+          <button id="cmdOpenBtn" class="pill-btn" type="button" aria-label="Open command palette" aria-keyshortcuts="Meta+K Control+K">⌘K Palette</button>
+          <button id="motionToggle" class="pill-btn" type="button" aria-pressed="false" title="Toggle reduced-motion fallbacks (OS preference is also respected)">
             Reduced motion: <span id="motionState">Off</span>
           </button>
-          <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false">
+          <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false" title="Switch between dark and light themes">
             Theme: <span id="themeState">Dark</span>
           </button>
         </div>
@@ -537,19 +539,19 @@
 
     <main class="container">
       <section class="hero">
-        <span class="hero-kicker">Skill Project · 6 Categories · Accessibility First</span>
+        <span class="hero-kicker">60-Item System · 6 Categories · Accessibility First</span>
         <h2>60 UI Micro-Interactions &amp; Polish Standards</h2>
         <p>
-          Expanded from the <a href="https://facebook.com/reel/2286968352177796/" target="_blank" rel="noreferrer">Facebook Reel by Braxton Bruzzy</a>.
-          Header hides gently when scrolling down and returns on scroll up (<code>#14</code>). Press <code>⌘K</code> / <code>Ctrl+K</code> anytime for the command palette (<code>#18</code>). Toggle <strong>Reduced motion</strong> above to test fallbacks live.
+          Expanded from the <a href="https://facebook.com/reel/2286968352177796/" target="_blank" rel="noreferrer">Facebook Reel by Braxton Bruzzy</a> (24 Dec 2026).
+          The header hides when scrolling down past 80px and returns on scroll up or keyboard focus (<code>#14</code>). Press <code>⌘K</code> / <code>Ctrl+K</code> for the command palette (<code>#18</code>), or toggle <strong>Reduced motion</strong> above to test fallbacks live.
         </p>
-        <nav class="section-nav" aria-label="Categories">
+        <nav class="section-nav" aria-label="Pattern categories">
           <a href="#buttons">1. Buttons &amp; Controls</a>
           <a href="#nav">2. Navigation &amp; Menus</a>
           <a href="#forms">3. Forms</a>
           <a href="#loading">4. Loading &amp; Feedback</a>
           <a href="#delight">5. Gestures &amp; Delight</a>
-          <a href="#a11y">6. A11y &amp; 60-Item Audit</a>
+          <a href="#a11y">6. Accessibility &amp; Audit</a>
         </nav>
       </section>
 
@@ -561,69 +563,70 @@
         </div>
         <div class="grid-3">
           <article class="card">
-            <div class="card-head"><div><h4>Toggle squash</h4><p class="desc">Knob stretches mid-slide then settles round.</p></div><span class="badge-num">#1</span></div>
+            <div class="card-head"><div><h4>Toggle squash</h4><p class="desc">Knob stretches horizontally mid-slide, then settles round.</p></div><span class="badge-num">#1</span></div>
             <div class="stage">
               <div style="display:flex;align-items:center;gap:12px;">
-                <button id="squashSwitch" class="mi-switch" type="button" role="switch" aria-checked="false" aria-label="Notifications"><span class="mi-switch__knob" aria-hidden="true"></span></button>
+                <button id="squashSwitch" class="mi-switch" type="button" role="switch" aria-checked="false" aria-label="Notifications" aria-describedby="switchHint"><span class="mi-switch__knob" aria-hidden="true"></span></button>
                 <span id="switchLabel" style="font-weight:600;font-size:14px;">Off</span>
               </div>
-              <span class="hint">Click or press-hold briefly</span>
+              <span id="switchHint" class="hint">Click, Space/Enter, or press-hold · snaps in reduced motion</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Hold to confirm</h4><p class="desc">Releasing early cancels destructive deletes.</p></div><span class="badge-num">#2</span></div>
+            <div class="card-head"><div><h4>Hold to confirm</h4><p class="desc">Linear fill confirms destructive actions; releasing early cancels.</p></div><span class="badge-num">#2</span></div>
             <div class="stage">
-              <button id="holdBtn" class="hold-btn" type="button" data-state="idle" aria-live="polite">
+              <button id="holdBtn" class="hold-btn" type="button" data-state="idle" aria-live="polite" aria-describedby="holdHint">
                 <span class="hold-btn__fill" aria-hidden="true"></span>
                 <span id="holdLabel">Hold to delete</span>
               </button>
-              <span class="hint" id="holdHint">Hold 1.2s (Space/Enter supported)</span>
-              <button id="holdReset" class="pill-btn" type="button" style="min-height:30px;font-size:12px;" hidden>Reset</button>
+              <span class="hint" id="holdHint" aria-live="polite">Hold 1.2s (Space/Enter) · stays 1.2s in reduced motion</span>
+              <button id="holdReset" class="pill-btn" type="button" aria-label="Reset hold-to-delete demo" style="min-height:30px;font-size:12px;" hidden>Reset</button>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Magnetic button</h4><p class="desc">Body leans to cursor; label shifts slightly further.</p></div><span class="badge-num">#3</span></div>
+            <div class="card-head"><div><h4>Magnetic button</h4><p class="desc">Body leans toward cursor (≤10px); label shifts further.</p></div><span class="badge-num">#3</span></div>
             <div class="stage">
-              <button id="magBtn" class="mag-btn" type="button"><span id="magLabel" class="mag-btn__label">Hover &amp; lean</span></button>
-              <span class="hint" id="magHint">Desktop fine pointer + motion</span>
+              <button id="magBtn" class="mag-btn" type="button" aria-describedby="magHint"><span id="magLabel" class="mag-btn__label">Hover &amp; lean</span></button>
+              <span class="hint" id="magHint">Fine pointer only — hover and move across button</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Button → progress</h4><p class="desc">Morphs in place, locks double-submit, returns.</p></div><span class="badge-num">#4/#6/#7</span></div>
+            <div class="card-head"><div><h4>Button → progress</h4><p class="desc">Morphs to progress bar, locks double-submit, confirms, resets.</p></div><span class="badge-num">#4/#6/#7</span></div>
             <div class="stage">
               <div class="prog-anchor">
-                <button id="progBtn" class="prog-btn" type="button" data-state="idle" aria-live="polite">
+                <button id="progBtn" class="prog-btn" type="button" data-state="idle" aria-live="polite" aria-describedby="progHint">
                   <span class="prog-btn__bar" aria-hidden="true"></span>
                   <span id="progLabel" class="prog-btn__label">Export report</span>
                 </button>
               </div>
-              <span class="hint" id="progHint">Fixed width prevents layout shift</span>
+              <span class="hint" id="progHint">Fixed 192px width · full height in reduced motion</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Copy → "Copied" + Press</h4><p class="desc">Scale-down tap + live confirmation feedback.</p></div><span class="badge-num">#5/#8</span></div>
+            <div class="card-head"><div><h4>Copy → "Copied" + press feedback</h4><p class="desc">Tap scale-down (0.97×) and 1.7s live copy confirmation.</p></div><span class="badge-num">#5/#8</span></div>
             <div class="stage">
-              <button id="copyBtn" class="pill-btn primary" type="button" aria-live="polite">Copy CLI command</button>
-              <span class="hint"><code>npx skills add ui-micro-interactions</code></span>
+              <button id="copyBtn" class="pill-btn primary" type="button" aria-live="polite" aria-describedby="cliCmd">Copy CLI command</button>
+              <span class="hint"><code id="cliCmd">npx skills add ui-micro-interactions</code></span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Slider &amp; Rolling Qty</h4><p class="desc">Live value readout + directional digit roll.</p></div><span class="badge-num">#9/#10</span></div>
+            <div class="card-head"><div><h4>Slider &amp; rolling quantity</h4><p class="desc">Live value readout on drag/keys; digit rolls up or down.</p></div><span class="badge-num">#9/#10</span></div>
             <div class="stage">
               <div class="slider-wrap">
-                <span id="sliderVal" class="slider-bubble">64%</span>
-                <input id="rangeInput" type="range" min="0" max="100" value="64" aria-label="Opacity percentage" />
+                <span id="sliderVal" class="slider-bubble" aria-hidden="true">64%</span>
+                <input id="rangeInput" type="range" min="0" max="100" value="64" aria-label="Opacity percentage" aria-valuetext="64 percent" />
               </div>
               <div class="qty-row">
                 <button id="qtyMinus" class="qty-btn" type="button" aria-label="Decrease quantity">−</button>
-                <div class="qty-win"><span id="qtyVal" class="qty-val">3</span></div>
+                <div class="qty-win" role="status" aria-live="polite" aria-atomic="true" aria-label="Quantity"><span id="qtyVal" class="qty-val">3</span></div>
                 <button id="qtyPlus" class="qty-btn" type="button" aria-label="Increase quantity">+</button>
               </div>
+              <span class="hint">Drag slider or use ← / → · qty minimum 0</span>
             </div>
           </article>
         </div>
@@ -633,61 +636,61 @@
       <section id="nav" class="section">
         <div class="sec-head">
           <h3>2. Navigation &amp; Menus</h3>
-          <span>#11–#20 · Scroll down to test auto-hide header</span>
+          <span>#11–#20 · Live Demos (scroll down to test #14 auto-hide header)</span>
         </div>
         <div class="grid-3">
           <article class="card">
-            <div class="card-head"><div><h4>Tab pill glide</h4><p class="desc">Leading edge darts first; trailing edge follows.</p></div><span class="badge-num">#11</span></div>
+            <div class="card-head"><div><h4>Tab pill glide</h4><p class="desc">Leading edge moves first; trailing edge follows (75ms delay).</p></div><span class="badge-num">#11</span></div>
             <div class="stage">
-              <div id="tabsBar" class="tabs-bar" role="tablist" aria-label="Tabs">
+              <div id="tabsBar" class="tabs-bar" role="tablist" aria-label="Filter categories">
                 <span id="tabsPill" class="tabs-pill" aria-hidden="true"></span>
                 <button class="tab-btn" role="tab" type="button" aria-selected="true" tabindex="0">All</button>
                 <button class="tab-btn" role="tab" type="button" aria-selected="false" tabindex="-1">UI</button>
                 <button class="tab-btn" role="tab" type="button" aria-selected="false" tabindex="-1">Forms</button>
                 <button class="tab-btn" role="tab" type="button" aria-selected="false" tabindex="-1">A11y</button>
               </div>
-              <span class="hint">Click tabs or press ← / →</span>
+              <span class="hint">Click tabs or press ← / → (wraps around)</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Origin-aware menus</h4><p class="desc">Expands from the exact trigger corner.</p></div><span class="badge-num">#12</span></div>
+            <div class="card-head"><div><h4>Origin-aware menus</h4><p class="desc">Scales from each trigger's top corner; no scale in reduced motion.</p></div><span class="badge-num">#12</span></div>
             <div class="stage">
               <div class="menu-row">
                 <div class="menu-wrap">
-                  <button class="pill-btn menu-trigger" type="button" aria-expanded="false" aria-controls="mLeft">Left ▾</button>
-                  <div id="mLeft" class="menu-pop left" role="menu" data-open="false">
+                  <button class="pill-btn menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mLeft">Left ▾</button>
+                  <div id="mLeft" class="menu-pop left" role="menu" aria-hidden="true" data-open="false">
                     <button class="menu-item" type="button" role="menuitem">Duplicate</button>
                     <button class="menu-item" type="button" role="menuitem">Copy link</button>
                     <button class="menu-item danger" type="button" role="menuitem">Archive</button>
                   </div>
                 </div>
                 <div class="menu-wrap">
-                  <button class="pill-btn menu-trigger" type="button" aria-expanded="false" aria-controls="mRight">Right ▾</button>
-                  <div id="mRight" class="menu-pop right" role="menu" data-open="false">
+                  <button class="pill-btn menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mRight">Right ▾</button>
+                  <div id="mRight" class="menu-pop right" role="menu" aria-hidden="true" data-open="false">
                     <button class="menu-item" type="button" role="menuitem">Share view</button>
                     <button class="menu-item" type="button" role="menuitem">Export JSON</button>
                     <button class="menu-item danger" type="button" role="menuitem">Remove</button>
                   </div>
                 </div>
               </div>
-              <span class="hint">Escape closes &amp; restores focus</span>
+              <span id="menuHint" class="hint" aria-live="polite">Click menu or Escape to close &amp; restore focus</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Search icon expand</h4><p class="desc">Unfolds smoothly via <code>0fr → 1fr</code>.</p></div><span class="badge-num">#13</span></div>
+            <div class="card-head"><div><h4>Search icon expand</h4><p class="desc">Input tray unfolds via CSS Grid <code>0fr → 1fr</code> with auto-focus.</p></div><span class="badge-num">#13</span></div>
             <div class="stage">
               <div class="search-bar">
                 <span class="badge-num" style="padding:10px 12px;">Filter</span>
                 <div id="searchExpand" class="search-expand" data-open="false">
-                  <button id="searchToggle" class="search-icon-btn" type="button" aria-expanded="false" aria-label="Search">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <button id="searchToggle" class="search-icon-btn" type="button" aria-expanded="false" aria-controls="searchTray" aria-label="Toggle search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                   </button>
-                  <div class="search-tray"><div class="search-inner"><input id="searchInput" class="search-input" type="search" placeholder="Search…" aria-label="Search items" /></div></div>
+                  <div id="searchTray" class="search-tray"><div class="search-inner"><input id="searchInput" class="search-input" type="search" placeholder="Search…" aria-label="Search items" /></div></div>
                 </div>
               </div>
-              <span class="hint">Click icon · Escape collapses if empty</span>
+              <span class="hint">Click icon · Escape collapses &amp; refocuses when empty</span>
             </div>
           </article>
         </div>
@@ -697,43 +700,45 @@
       <section id="forms" class="section">
         <div class="sec-head">
           <h3>3. Forms</h3>
-          <span>#21–#30 · Inline Blur Validation, Checklist &amp; Autosave</span>
+          <span>#21–#30 · Labels, Validation, Password Rules &amp; Autosave</span>
         </div>
         <div class="grid-2">
           <article class="card">
-            <div class="card-head"><div><h4>Floating label, inline error &amp; shake</h4><p class="desc">Validates on blur, explains how to fix, shakes gently on invalid submit.</p></div><span class="badge-num">#21–23/#30</span></div>
+            <div class="card-head"><div><h4>Floating labels, validation &amp; password rules</h4><p class="desc">Blur validation, actionable errors, live rules, and submit shake.</p></div><span class="badge-num">#21–27/#30</span></div>
             <div class="stage">
               <form id="demoForm" class="field-group" novalidate style="max-width:340px;">
                 <div class="float-field" id="emailField">
-                  <input id="emailInput" class="float-input" type="email" inputmode="email" autocomplete="email" placeholder="Work email" aria-describedby="emailErr" />
+                  <input id="emailInput" class="float-input" type="email" inputmode="email" autocomplete="email" placeholder=" " aria-describedby="emailErr" />
                   <label class="float-label" for="emailInput">Work email</label>
                 </div>
                 <div id="emailErr" class="field-err" role="alert"></div>
                 <div class="float-field">
-                  <input id="pwInput" class="float-input" type="password" placeholder="Password" />
+                  <input id="pwInput" class="float-input" type="password" autocomplete="new-password" placeholder=" " aria-describedby="pwRules" />
                   <label class="float-label" for="pwInput">Password</label>
                   <button id="pwToggle" class="eye-btn" type="button" aria-pressed="false" aria-label="Show password">Show</button>
                 </div>
-                <ul class="pw-rules" aria-label="Password requirements">
+                <ul id="pwRules" class="pw-rules" aria-label="Password requirements">
                   <li id="rLen" data-ok="false">○ At least 8 characters</li>
                   <li id="rNum" data-ok="false">○ Contains a number</li>
                 </ul>
                 <button class="pill-btn primary" type="submit" style="margin-top:6px;">Validate &amp; Submit</button>
               </form>
+              <span class="hint">Submit empty/invalid email for error + shake (disabled in reduced motion)</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Autosave + character counter</h4><p class="desc">Debounced save status and live warning near character limit.</p></div><span class="badge-num">#28/#29</span></div>
+            <div class="card-head"><div><h4>Autosave &amp; character counter</h4><p class="desc">600ms debounced save status; warns at 65/80 characters.</p></div><span class="badge-num">#28/#29</span></div>
             <div class="stage">
               <div class="field-group" style="max-width:340px;">
-                <textarea id="bioInput" rows="3" maxlength="80" placeholder="Short bio (autosaves after pause)…" style="width:100%;border-radius:12px;border:1px solid var(--border-strong);background:var(--card);color:var(--fg);padding:12px;font:400 13.5px/1.4 var(--font);resize:vertical;"></textarea>
+                <label for="bioInput" style="font:600 12.5px/1.2 var(--font);color:var(--fg);">Short bio</label>
+                <textarea id="bioInput" rows="3" maxlength="80" aria-describedby="saveStatus charCount" placeholder="Tell us about your work…" style="width:100%;border-radius:12px;border:1px solid var(--border-strong);background:var(--card);color:var(--fg);padding:12px;font:400 13.5px/1.4 var(--font);resize:vertical;"></textarea>
                 <div class="autosave-row">
                   <span id="saveStatus" aria-live="polite">Idle</span>
-                  <span id="charCount">0 / 80</span>
+                  <span id="charCount" aria-live="polite">0 / 80</span>
                 </div>
               </div>
-              <span class="hint">Type a few words and pause 600ms</span>
+              <span class="hint">Type and pause 600ms to autosave · warns at 65+ chars</span>
             </div>
           </article>
         </div>
@@ -747,7 +752,7 @@
         </div>
         <div class="grid-3">
           <article class="card">
-            <div class="card-head"><div><h4>Skeleton handoff</h4><p class="desc">Same grid cell cross-fades cleanly with zero CLS.</p></div><span class="badge-num">#31</span></div>
+            <div class="card-head"><div><h4>Skeleton handoff</h4><p class="desc">Placeholder and content share one grid cell (zero layout shift).</p></div><span class="badge-num">#31</span></div>
             <div class="stage">
               <div id="handoffWrap" class="handoff-wrap" data-loaded="false" aria-busy="true">
                 <div class="handoff-skeleton" aria-hidden="true">
@@ -755,30 +760,32 @@
                   <div style="flex:1;display:grid;gap:7px;"><div class="sk-box" style="height:12px;width:62%;"></div><div class="sk-box" style="height:10px;width:84%;"></div></div>
                 </div>
                 <div class="handoff-content">
-                  <div style="width:40px;height:40px;border-radius:999px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;">BB</div>
+                  <div style="width:40px;height:40px;border-radius:999px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;" aria-hidden="true">BB</div>
                   <div><strong style="display:block;font-size:13px;">Braxton Bruzzy</strong><span style="font-size:11.5px;color:var(--muted);">Motion Systems</span></div>
                 </div>
               </div>
               <button id="replaySk" class="pill-btn" type="button">Replay load</button>
+              <span class="hint">950ms simulated load · shimmer stops in reduced motion</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Undo toast</h4><p class="desc">Acts immediately; offers reversible undo window.</p></div><span class="badge-num">#34</span></div>
+            <div class="card-head"><div><h4>Undo toast</h4><p class="desc">Acts immediately with a 5s reversible undo toast.</p></div><span class="badge-num">#34</span></div>
             <div class="stage">
               <button id="archiveBtn" class="pill-btn" type="button">Archive draft</button>
-              <span class="hint" id="draftState">Status: Active draft</span>
+              <span class="hint" id="draftState" aria-live="polite">Status: Active draft</span>
+              <span class="hint">Opens a 5s undo toast at the bottom</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Offline &amp; reconnected banner</h4><p class="desc">Clear persistent bar offline; brief confirmation online.</p></div><span class="badge-num">#37</span></div>
+            <div class="card-head"><div><h4>Offline &amp; reconnected banner</h4><p class="desc">Persistent bar offline; 3s confirmation when back online.</p></div><span class="badge-num">#37</span></div>
             <div class="stage">
               <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
                 <button id="simOffline" class="pill-btn" type="button">Simulate offline</button>
                 <button id="simOnline" class="pill-btn" type="button">Reconnect</button>
               </div>
-              <span class="hint">Watch banner at very top of page</span>
+              <span class="hint">Watch banner at top of page · online notice hides after 3s</span>
             </div>
           </article>
         </div>
@@ -792,21 +799,22 @@
         </div>
         <div class="grid-3">
           <article class="card lift">
-            <div class="card-head"><div><h4>Velocity tilt + card lift</h4><p class="desc">Tilts with drag speed; card lifts subtly on hover.</p></div><span class="badge-num">#41/#49</span></div>
+            <div class="card-head"><div><h4>Velocity tilt &amp; card lift</h4><p class="desc">Tilts up to ±12° with drag speed; lifts on fine-pointer hover.</p></div><span class="badge-num">#41/#49</span></div>
             <div class="stage">
               <div class="tilt-zone">
-                <div id="tiltCard" class="tilt-card" role="group" aria-label="Draggable tilt card">
+                <div id="tiltCard" class="tilt-card" role="group" aria-label="Draggable tilt card" aria-describedby="tiltHint">
                   <strong style="font-size:13px;display:block;">Drag sideways</strong>
                   <span id="tiltReadout" style="font-size:11px;color:var(--muted);">Tilt: 0.0°</span>
                 </div>
               </div>
+              <span id="tiltHint" class="hint">Drag left/right · tilt stays 0.0° in reduced motion</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Liquid-fill heart</h4><p class="desc">Clipped SVG wave rises and sloshes inside outline.</p></div><span class="badge-num">#42</span></div>
+            <div class="card-head"><div><h4>Liquid-fill heart</h4><p class="desc">Clipped SVG wave rises and sloshes; snaps in reduced motion.</p></div><span class="badge-num">#42</span></div>
             <div class="stage">
-              <button id="heartBtn" class="heart-btn" type="button" aria-pressed="false" aria-label="Favourite">
+              <button id="heartBtn" class="heart-btn" type="button" aria-pressed="false" aria-label="Favorite (24)">
                 <svg class="heart-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
                   <defs><clipPath id="hc"><path d="M12 20.4s-7.4-4.7-9.6-9C.9 8.2 2.9 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.9 1.5-1.8 3.1-2.9 5.2-2.9 3.9 0 5.9 3.7 4.4 6.9-2.2 4.3-9.6 9-9.6 9z"/></clipPath></defs>
                   <g clip-path="url(#hc)"><g class="heart-liquid"><path class="heart-wave" d="M-24 6 Q-18 1.5 -12 6 T0 6 T12 6 T24 6 T36 6 T48 6 V32 H-24 Z" fill="currentColor"/></g></g>
@@ -814,23 +822,23 @@
                 </svg>
                 <span id="heartCount">24</span>
               </button>
-              <span class="hint">Click to toggle</span>
+              <span class="hint">Click, Space, or Enter · wave skips in reduced motion</span>
             </div>
           </article>
 
           <article class="card">
-            <div class="card-head"><div><h4>Accordion + Focus Tooltip</h4><p class="desc"><code>0fr→1fr</code> reveal &amp; keyboard-accessible tooltip.</p></div><span class="badge-num">#48/#59</span></div>
+            <div class="card-head"><div><h4>Accordion &amp; focus tooltip</h4><p class="desc">Grid <code>0fr → 1fr</code> reveal plus hover/focus tooltip (Esc hides).</p></div><span class="badge-num">#48/#59</span></div>
             <div class="stage" style="align-items:stretch;">
               <div id="acc" class="acc" data-open="false">
-                <button id="accBtn" class="acc-btn" type="button" aria-expanded="false">
+                <button id="accBtn" class="acc-btn" type="button" aria-expanded="false" aria-controls="accPanel">
                   <span>Why 150–300 ms?</span><span class="acc-chev" aria-hidden="true">▾</span>
                 </button>
-                <div class="acc-panel"><div class="acc-inner"><div class="acc-copy">Short transitions register as immediate feedback without making repeated interactions feel sluggish.</div></div></div>
+                <div id="accPanel" class="acc-panel"><div class="acc-inner"><div class="acc-copy">Short transitions register as immediate feedback without making repeated interactions feel sluggish.</div></div></div>
               </div>
               <div style="display:flex;justify-content:center;padding-top:4px;">
-                <span class="tt-wrap">
+                <span id="ttWrap" class="tt-wrap" data-dismissed="false">
                   <button class="pill-btn" type="button" aria-describedby="tt1">Hover or Tab me</button>
-                  <span id="tt1" class="tt-box" role="tooltip">Works on focus AND hover</span>
+                  <span id="tt1" class="tt-box" role="tooltip">Shown on hover or keyboard focus (Esc hides)</span>
                 </span>
               </div>
             </div>
@@ -842,11 +850,11 @@
       <section id="a11y" class="section">
         <div class="sec-head">
           <h3>6. Complete 60-Item Audit Checklist</h3>
-          <span id="auditCount">0 / 60 checked</span>
+          <span id="auditCount" aria-live="polite">0 / 60 checked</span>
         </div>
         <div class="audit-toolbar">
-          <div class="filter-pills" id="auditFilters"></div>
-          <button id="auditReset" class="pill-btn" type="button" style="min-height:34px;font-size:12px;">Clear checks</button>
+          <div class="filter-pills" id="auditFilters" role="group" aria-label="Filter checklist by category"></div>
+          <button id="auditReset" class="pill-btn" type="button" aria-label="Clear all checklist checks" style="min-height:34px;font-size:12px;">Clear checks</button>
         </div>
         <div id="auditGrid" class="audit-grid"></div>
       </section>
@@ -854,16 +862,16 @@
 
     <!-- Undo Toast -->
     <div class="toast-host">
-      <div id="toast" class="toast" role="status" aria-live="polite" data-open="false">
+      <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true" data-open="false">
         <span>Draft archived</span>
-        <button id="undoBtn" class="pill-btn primary" type="button" style="min-height:32px;padding:0 12px;font-size:12px;">Undo</button>
+        <button id="undoBtn" class="pill-btn primary" type="button" aria-label="Undo archiving draft" style="min-height:32px;padding:0 12px;font-size:12px;">Undo</button>
       </div>
     </div>
 
     <!-- Command Palette (#18) -->
-    <div id="cmdBackdrop" class="cmd-backdrop" data-open="false" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div id="cmdBackdrop" class="cmd-backdrop" data-open="false" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Command palette">
       <div class="cmd-modal">
-        <input id="cmdInput" class="cmd-input" type="text" placeholder="Jump to section or toggle setting…" aria-label="Search commands" />
+        <input id="cmdInput" class="cmd-input" type="text" placeholder="Jump to section or toggle setting… (↑↓, Enter, Esc)" aria-label="Search commands" />
         <div id="cmdList" class="cmd-list"></div>
       </div>
     </div>
@@ -882,10 +890,11 @@
       const magHint = document.getElementById("magHint");
 
       function syncMotionUI() {
-        root.dataset.reducedMotion = String(manualReduced);
-        motionToggle.setAttribute("aria-pressed", String(manualReduced));
-        motionState.textContent = manualReduced ? "On" : "Off";
-        magHint.textContent = isReduced() ? "Paused — reduced motion on" : canFineHover() ? "Desktop fine pointer + motion" : "Disabled on touch pointer";
+        const reduced = isReduced();
+        root.dataset.reducedMotion = String(reduced);
+        motionToggle.setAttribute("aria-pressed", String(reduced));
+        motionState.textContent = reduced ? (osReducedMQ.matches && !manualReduced ? "On (OS)" : "On") : "Off";
+        magHint.textContent = reduced ? "Paused — reduced motion is on" : canFineHover() ? "Fine pointer only — hover and move across button" : "Disabled on touch pointers";
       }
       syncMotionUI();
       motionToggle.addEventListener("click", () => { manualReduced = !manualReduced; syncMotionUI(); updateTabPill(activeTabIdx, activeTabIdx, true); });
@@ -921,7 +930,7 @@
           const to = next ? 28 : 0, from = next ? 0 : 28;
           switchKnob.animate([
             { transform: `translateX(${from}px) scaleX(1)` },
-            { transform: `translateX(${(from + to) / 2}px) scaleX(1.32)`, offset: 0.45 },
+            { transform: `translateX(${(from + to) / 2}px) scaleX(1.28)`, offset: 0.45 },
             { transform: `translateX(${to}px) scaleX(1)` },
           ], { duration: 280, easing: "cubic-bezier(0.34, 1.48, 0.64, 1)" });
         }
@@ -942,16 +951,17 @@
         holdBtn.dataset.state = "holding"; holdLabel.textContent = "Keep holding…";
         holdTimer = setTimeout(() => {
           holdTimer = null; holdBtn.dataset.state = "done"; holdLabel.textContent = "Deleted";
-          holdHint.textContent = "Confirmed after 1.2s"; holdReset.hidden = false;
+          holdHint.textContent = "Confirmed after 1.2s hold"; holdReset.hidden = false;
         }, 1200);
       };
-      holdBtn.addEventListener("pointerdown", (e) => { if (e.button === 0) { holdBtn.setPointerCapture(e.pointerId); startHold(); } });
+      holdBtn.addEventListener("pointerdown", (e) => { if (e.button === 0) { holdBtn.setPointerCapture?.(e.pointerId); startHold(); } });
       holdBtn.addEventListener("pointerup", () => cancelHold(true));
+      holdBtn.addEventListener("pointerleave", () => cancelHold(true));
       holdBtn.addEventListener("pointercancel", () => cancelHold(true));
       holdBtn.addEventListener("blur", () => cancelHold(true));
       holdBtn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); startHold(); } });
       holdBtn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") cancelHold(true); });
-      holdReset.addEventListener("click", () => { holdBtn.dataset.state = "idle"; holdLabel.textContent = "Hold to delete"; holdHint.textContent = "Hold 1.2s (Space/Enter supported)"; holdReset.hidden = true; });
+      holdReset.addEventListener("click", () => { holdBtn.dataset.state = "idle"; holdLabel.textContent = "Hold to delete"; holdHint.textContent = "Hold 1.2s (Space/Enter) · stays 1.2s in reduced motion"; holdReset.hidden = true; });
 
       /* 3. Magnetic button */
       const magBtn = document.getElementById("magBtn");
@@ -963,7 +973,7 @@
         const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
         magBtn.classList.add("free");
         magBtn.style.transform = `translate3d(${clamp(dx * 0.22, 10)}px, ${clamp(dy * 0.22, 10)}px, 0)`;
-        magLabel.style.transform = `translate3d(${clamp(dx * 0.14, 6)}px, ${clamp(dy * 0.14, 6)}px, 0)`;
+        magLabel.style.transform = `translate3d(${clamp(dx * 0.14, 5)}px, ${clamp(dy * 0.14, 5)}px, 0)`;
       });
       magBtn.addEventListener("pointerleave", () => { magBtn.classList.remove("free"); magBtn.style.transform = ""; magLabel.style.transform = ""; });
 
@@ -975,32 +985,43 @@
       progBtn.addEventListener("click", () => {
         if (progBtn.dataset.state !== "idle") return;
         let pct = 0;
-        progBtn.dataset.state = "loading"; progBtn.setAttribute("aria-busy", "true"); progBtn.style.setProperty("--p", "0");
-        progLabel.textContent = "Uploading… 0%"; progHint.textContent = "Locked against double-submit";
+        progBtn.dataset.state = "loading"; progBtn.setAttribute("aria-busy", "true"); progBtn.setAttribute("aria-disabled", "true"); progBtn.style.setProperty("--p", "0");
+        progLabel.textContent = "Exporting… 0%"; progHint.textContent = "Locked against double-submit";
         clearInterval(progTimer);
         progTimer = setInterval(() => {
           pct = Math.min(100, pct + 10);
-          progBtn.style.setProperty("--p", String(pct / 100)); progLabel.textContent = `Uploading… ${pct}%`;
+          progBtn.style.setProperty("--p", String(pct / 100)); progLabel.textContent = `Exporting… ${pct}%`;
           if (pct >= 100) {
             clearInterval(progTimer); progBtn.dataset.state = "done"; progBtn.setAttribute("aria-busy", "false");
-            progLabel.textContent = "Exported ✓"; progHint.textContent = "Returning to idle…";
-            setTimeout(() => { progBtn.dataset.state = "idle"; progBtn.style.setProperty("--p", "0"); progLabel.textContent = "Export report"; progHint.textContent = "Fixed width prevents layout shift"; }, 1300);
+            progLabel.textContent = "Exported ✓"; progHint.textContent = "Complete — returning to idle…";
+            setTimeout(() => { progBtn.dataset.state = "idle"; progBtn.removeAttribute("aria-disabled"); progBtn.style.setProperty("--p", "0"); progLabel.textContent = "Export report"; progHint.textContent = "Fixed 192px width · full height in reduced motion"; }, 1300);
           }
         }, 100);
       });
 
       /* 8. Copy -> Copied */
       const copyBtn = document.getElementById("copyBtn");
+      let copyTimer = null;
       copyBtn.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText("npx skills add ui-micro-interactions"); } catch {}
-        copyBtn.textContent = "Copied ✓";
-        setTimeout(() => { copyBtn.textContent = "Copy CLI command"; }, 1700);
+        let resetMs = 1700;
+        try {
+          await navigator.clipboard.writeText("npx skills add ui-micro-interactions");
+          copyBtn.textContent = "Copied ✓";
+        } catch {
+          copyBtn.textContent = "Copy failed — select below";
+          resetMs = 2400;
+        }
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => { copyBtn.textContent = "Copy CLI command"; }, resetMs);
       });
 
       /* 9 & 10. Slider & rolling qty */
       const rangeInput = document.getElementById("rangeInput");
       const sliderVal = document.getElementById("sliderVal");
-      rangeInput.addEventListener("input", () => { sliderVal.textContent = `${rangeInput.value}%`; });
+      rangeInput.addEventListener("input", () => {
+        sliderVal.textContent = `${rangeInput.value}%`;
+        rangeInput.setAttribute("aria-valuetext", `${rangeInput.value} percent`);
+      });
 
       const qtyVal = document.getElementById("qtyVal");
       let qty = 3;
@@ -1049,10 +1070,11 @@
       requestAnimationFrame(() => updateTabPill(0, 0, true));
 
       /* 12. Origin-aware menus */
+      const menuHint = document.getElementById("menuHint");
       let openMenu = null, openTrig = null;
       const closeMenus = (restore) => {
         if (!openMenu) return;
-        openMenu.dataset.open = "false"; openTrig.setAttribute("aria-expanded", "false");
+        openMenu.dataset.open = "false"; openMenu.setAttribute("aria-hidden", "true"); openTrig.setAttribute("aria-expanded", "false");
         const prev = openTrig; openMenu = null; openTrig = null;
         if (restore && prev) prev.focus();
       };
@@ -1061,9 +1083,12 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const was = openMenu === m; closeMenus(false);
-          if (!was) { m.dataset.open = "true"; btn.setAttribute("aria-expanded", "true"); openMenu = m; openTrig = btn; }
+          if (!was) { m.dataset.open = "true"; m.setAttribute("aria-hidden", "false"); btn.setAttribute("aria-expanded", "true"); openMenu = m; openTrig = btn; }
         });
-        m.addEventListener("click", (e) => { if (e.target.closest(".menu-item")) closeMenus(true); });
+        m.addEventListener("click", (e) => {
+          const item = e.target.closest(".menu-item");
+          if (item) { menuHint.textContent = `Selected: ${item.textContent.trim()}`; closeMenus(true); }
+        });
       });
       document.addEventListener("click", () => closeMenus(false));
 
@@ -1087,14 +1112,18 @@
       const pwInput = document.getElementById("pwInput");
       const pwToggle = document.getElementById("pwToggle");
       const rLen = document.getElementById("rLen"), rNum = document.getElementById("rNum");
+      let emailStatusTimer = null;
       const checkEmail = () => {
+        clearTimeout(emailStatusTimer);
+        emailErr.style.color = "";
         const v = emailInput.value.trim();
         const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        emailInput.setAttribute("aria-invalid", String(!ok));
         emailErr.textContent = ok ? "" : "Enter a valid email like name@company.com";
         return ok;
       };
       emailInput.addEventListener("blur", checkEmail);
-      emailInput.addEventListener("input", () => { if (emailErr.textContent) checkEmail(); });
+      emailInput.addEventListener("input", () => { if (emailErr.textContent || emailInput.getAttribute("aria-invalid") === "true") checkEmail(); });
       pwToggle.addEventListener("click", () => {
         const show = pwInput.type === "password";
         pwInput.type = show ? "text" : "password";
@@ -1113,7 +1142,11 @@
         if (!checkEmail()) {
           emailField.classList.remove("shake"); void emailField.offsetWidth; emailField.classList.add("shake");
           emailInput.focus();
-        } else { emailErr.textContent = ""; emailErr.style.color = "var(--success)"; emailErr.textContent = "Looks good — ready to submit ✓"; setTimeout(() => { emailErr.style.color = ""; emailErr.textContent = ""; }, 2000); }
+        } else {
+          emailErr.style.color = "var(--success)"; emailErr.textContent = "Valid email — ready to submit ✓";
+          clearTimeout(emailStatusTimer);
+          emailStatusTimer = setTimeout(() => { emailErr.style.color = ""; emailErr.textContent = ""; }, 2000);
+        }
       });
 
       /* 28/29. Autosave & counter */
@@ -1123,7 +1156,7 @@
       let saveTimer = null;
       bioInput.addEventListener("input", () => {
         const len = bioInput.value.length;
-        charCount.textContent = `${len} / 80`;
+        charCount.textContent = len >= 80 ? `${len} / 80 · Limit reached` : len >= 65 ? `${len} / 80 · Near limit` : `${len} / 80`;
         charCount.style.color = len >= 65 ? "var(--warn)" : "";
         saveStatus.textContent = "Saving…";
         clearTimeout(saveTimer);
@@ -1144,15 +1177,19 @@
       const toast = document.getElementById("toast");
       const draftState = document.getElementById("draftState");
       let toastTimer = null;
+      const setToastOpen = (open) => {
+        toast.dataset.open = String(open);
+        toast.setAttribute("aria-hidden", String(!open));
+      };
       document.getElementById("archiveBtn").addEventListener("click", () => {
         draftState.textContent = "Status: Archived";
-        toast.dataset.open = "true";
+        setToastOpen(true);
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { toast.dataset.open = "false"; }, 5000);
+        toastTimer = setTimeout(() => setToastOpen(false), 5000);
       });
       document.getElementById("undoBtn").addEventListener("click", () => {
         draftState.textContent = "Status: Active draft (restored)";
-        toast.dataset.open = "false"; clearTimeout(toastTimer);
+        setToastOpen(false); clearTimeout(toastTimer);
       });
 
       /* 37. Offline/Online banner */
@@ -1162,7 +1199,7 @@
       });
       document.getElementById("simOnline").addEventListener("click", () => {
         netBanner.dataset.mode = "online"; netBanner.textContent = "Back online ✓";
-        setTimeout(() => { if (netBanner.dataset.mode === "online") netBanner.dataset.mode = "hidden"; }, 2200);
+        setTimeout(() => { if (netBanner.dataset.mode === "online") netBanner.dataset.mode = "hidden"; }, 3000);
       });
 
       /* 41. Velocity tilt */
@@ -1190,22 +1227,28 @@
       heartBtn.addEventListener("click", () => {
         const liked = heartBtn.getAttribute("aria-pressed") !== "true";
         heartBtn.setAttribute("aria-pressed", String(liked));
-        likes += liked ? 1 : -1; heartCount.textContent = String(likes);
+        likes += liked ? 1 : -1;
+        heartCount.textContent = String(likes);
+        heartBtn.setAttribute("aria-label", `Favorite (${likes})`);
         heartBtn.classList.remove("sloshing");
         if (liked && !isReduced()) { void heartBtn.offsetWidth; heartBtn.classList.add("sloshing"); }
       });
 
-      /* 48. Accordion */
+      /* 48. Accordion & 59. Tooltip Escape dismiss */
       const acc = document.getElementById("acc"), accBtn = document.getElementById("accBtn");
       accBtn.addEventListener("click", () => {
         const open = acc.dataset.open !== "true";
         acc.dataset.open = String(open); accBtn.setAttribute("aria-expanded", String(open));
       });
+      const ttWrap = document.getElementById("ttWrap");
+      ttWrap.addEventListener("pointerleave", () => { ttWrap.dataset.dismissed = "false"; });
+      ttWrap.addEventListener("focusout", () => { ttWrap.dataset.dismissed = "false"; });
 
       /* 18. Command palette */
       const cmdBackdrop = document.getElementById("cmdBackdrop");
       const cmdInput = document.getElementById("cmdInput");
       const cmdList = document.getElementById("cmdList");
+      let lastCmdTrigger = null, cmdHits = [], activeCmdIdx = 0;
       const commands = [
         { label: "Jump to Buttons & Controls", hint: "#1–10", run: () => location.hash = "#buttons" },
         { label: "Jump to Navigation & Menus", hint: "#11–20", run: () => location.hash = "#nav" },
@@ -1217,58 +1260,110 @@
         { label: "Toggle Reduced Motion", hint: "#51", run: () => motionToggle.click() },
       ];
       function renderCmd(q = "") {
-        const hits = commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
-        cmdList.innerHTML = hits.length
-          ? hits.map((c, i) => `<button class="cmd-item" type="button" data-i="${i}"><span>${c.label}</span><span style="color:var(--muted);font-family:var(--mono);font-size:11px;">${c.hint}</span></button>`).join("")
-          : `<div style="padding:14px;color:var(--muted);font-size:13px;">No matching commands</div>`;
+        cmdHits = commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
+        activeCmdIdx = 0;
+        cmdList.innerHTML = cmdHits.length
+          ? cmdHits.map((c, i) => `<button class="cmd-item" type="button" data-i="${i}" data-active="${i === 0}"><span>${c.label}</span><span style="color:var(--muted);font-family:var(--mono);font-size:11px;">${c.hint}</span></button>`).join("")
+          : `<div style="padding:14px;color:var(--muted);font-size:13px;">No matching commands. Try "theme", "motion", or a section name.</div>`;
         cmdList.querySelectorAll(".cmd-item").forEach((el, i) => {
-          el.addEventListener("click", () => { hits[i].run(); setCmd(false); });
+          el.addEventListener("click", () => { cmdHits[i].run(); setCmd(false); });
+        });
+      }
+      function updateActiveCmd(next) {
+        if (!cmdHits.length) return;
+        activeCmdIdx = (next + cmdHits.length) % cmdHits.length;
+        cmdList.querySelectorAll(".cmd-item").forEach((el, i) => {
+          const active = i === activeCmdIdx;
+          el.dataset.active = String(active);
+          if (active) el.scrollIntoView({ block: "nearest" });
         });
       }
       const setCmd = (open) => {
+        const wasOpen = cmdBackdrop.dataset.open === "true";
         cmdBackdrop.dataset.open = String(open);
-        if (open) { cmdInput.value = ""; renderCmd(""); setTimeout(() => cmdInput.focus(), 20); }
+        cmdBackdrop.setAttribute("aria-hidden", String(!open));
+        if (open) {
+          if (!wasOpen) lastCmdTrigger = document.activeElement;
+          cmdInput.value = ""; renderCmd(""); setTimeout(() => cmdInput.focus(), 20);
+        } else if (wasOpen && lastCmdTrigger && lastCmdTrigger.isConnected) {
+          lastCmdTrigger.focus(); lastCmdTrigger = null;
+        }
       };
       document.getElementById("cmdOpenBtn").addEventListener("click", () => setCmd(true));
       cmdBackdrop.addEventListener("click", (e) => { if (e.target === cmdBackdrop) setCmd(false); });
       cmdInput.addEventListener("input", () => renderCmd(cmdInput.value));
+      cmdInput.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); updateActiveCmd(activeCmdIdx + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); updateActiveCmd(activeCmdIdx - 1); }
+        else if (e.key === "Enter" && cmdHits[activeCmdIdx]) { e.preventDefault(); cmdHits[activeCmdIdx].run(); setCmd(false); }
+      });
       document.addEventListener("keydown", (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setCmd(cmdBackdrop.dataset.open !== "true"); }
-        if (e.key === "Escape") { closeMenus(true); setCmd(false); }
+        if (e.key === "Escape") { closeMenus(true); setCmd(false); ttWrap.dataset.dismissed = "true"; }
       });
 
       /* 60-Item Audit Checklist */
       const ITEMS = [
-        [1,"Buttons","Toggle squash: knob stretches as it slides"],[2,"Buttons","Hold to confirm destructive actions"],
-        [3,"Buttons","Magnetic buttons leaning toward cursor"],[4,"Buttons","Button morphs into progress bar"],
-        [5,"Buttons","Press feedback: slight scale-down on tap"],[6,"Buttons","Success checkmark after submitting"],
-        [7,"Buttons","Disable buttons while processing"],[8,"Buttons","Copy button changes to \"Copied\""],
-        [9,"Buttons","Slider shows value while dragging"],[10,"Buttons","Quantity numbers roll up or down"],
-        [11,"Navigation","Tab pill glides between tabs"],[12,"Navigation","Menus open from trigger button"],
-        [13,"Navigation","Search icon expands into a field"],[14,"Navigation","Header hides on scroll down, returns up"],
-        [15,"Navigation","Active section highlights on scroll"],[16,"Navigation","Breadcrumbs for deep pages"],
-        [17,"Navigation","Back navigation restores scroll position"],[18,"Navigation","Command palette for power users"],
-        [19,"Navigation","Bottom sheets swipe to dismiss"],[20,"Navigation","Shared element card-to-detail transition"],
-        [21,"Forms","Inline validation after leaving field"],[22,"Forms","Error messages explain the fix"],
-        [23,"Forms","Floating labels stay visible"],[24,"Forms","Show/hide password toggle"],
-        [25,"Forms","Live password requirement checklist"],[26,"Forms","Right mobile keyboard per input"],
-        [27,"Forms","Autofill and input masks"],[28,"Forms","Autosave with \"Saved\" indicator"],
-        [29,"Forms","Character counter near limit"],[30,"Forms","Gentle shake on invalid submission"],
-        [31,"Loading","Skeletons fade into content"],[32,"Loading","Optimistic updates for likes/saves"],
-        [33,"Loading","Real progress percentages"],[34,"Loading","Undo in toast messages"],
-        [35,"Loading","Helpful empty states with next action"],[36,"Loading","Error screens with retry button"],
-        [37,"Loading","Offline and reconnected banners"],[38,"Loading","Blurred image placeholders"],
-        [39,"Loading","Pull to refresh"],[40,"Loading","Animated notification badges"],
-        [41,"Delight","Draggable items tilt with speed"],[42,"Delight","Liquid-fill favourite heart"],
-        [43,"Delight","Swipe actions on list rows"],[44,"Delight","Drag to reorder making room"],
-        [45,"Delight","Long-press previews"],[46,"Delight","Haptics for key actions"],
-        [47,"Delight","Confetti for major milestones only"],[48,"Delight","Smooth accordion expansion"],
-        [49,"Delight","Card lift on hover"],[50,"Delight","Animated light/dark theme switch"],
-        [51,"Accessibility","Respect reduced-motion settings"],[52,"Accessibility","Visible keyboard focus rings"],
-        [53,"Accessibility","Touch targets 44–48 px"],[54,"Accessibility","Strong text contrast (WCAG AA)"],
-        [55,"Accessibility","Don't rely on colour alone"],[56,"Accessibility","Screen reader labels on icon buttons"],
-        [57,"Accessibility","Full keyboard navigation"],[58,"Accessibility","Text scales without breaking layouts"],
-        [59,"Accessibility","Tooltips on focus as well as hover"],[60,"Accessibility","Keep most transitions 150–300 ms"],
+        [1,"Buttons","Toggle squash: knob stretches mid-slide, settles round"],
+        [2,"Buttons","Hold to confirm destructive actions (cancel on early release)"],
+        [3,"Buttons","Magnetic buttons: lean toward cursor (fine pointers only)"],
+        [4,"Buttons","Button morphs to progress bar without layout shift"],
+        [5,"Buttons","Press feedback: subtle scale-down (~0.97×) on tap"],
+        [6,"Buttons","Success checkmark with live announcement after submit"],
+        [7,"Buttons","Disable and mark aria-busy while processing"],
+        [8,"Buttons","Copy button switches to \"Copied\" with error handling"],
+        [9,"Buttons","Slider shows live value during drag and key input"],
+        [10,"Buttons","Rolling quantity counter with tabular digits"],
+        [11,"Navigation","Tab pill glides with asymmetric leading/trailing edges"],
+        [12,"Navigation","Origin-aware menus expand from trigger corner"],
+        [13,"Navigation","Search icon expands via CSS Grid (0fr → 1fr)"],
+        [14,"Navigation","Header hides on scroll down, returns on scroll up or focus"],
+        [15,"Navigation","Scrollspy marks active section link (aria-current)"],
+        [16,"Navigation","Semantic breadcrumbs with aria-current=\"page\""],
+        [17,"Navigation","Back/forward navigation restores scroll position"],
+        [18,"Navigation","Command palette (⌘K / Ctrl+K) with keyboard navigation"],
+        [19,"Navigation","Swipe-to-dismiss bottom sheet with close button"],
+        [20,"Navigation","Shared-element card-to-detail transition (View Transitions/FLIP)"],
+        [21,"Forms","Inline validation on blur; re-validate eagerly once invalid"],
+        [22,"Forms","Actionable error messages linked with aria-describedby"],
+        [23,"Forms","Persistent floating labels (never placeholder-only)"],
+        [24,"Forms","Show/hide password toggle with aria-pressed and label"],
+        [25,"Forms","Live password checklist using icon + text (not color alone)"],
+        [26,"Forms","Semantic input type and inputmode for mobile keyboards"],
+        [27,"Forms","Standard autocomplete tokens and paste-friendly masks"],
+        [28,"Forms","Debounced autosave with clear \"Saving…\" / \"Saved\" status"],
+        [29,"Forms","Live character counter warning near or over limit"],
+        [30,"Forms","Gentle shake on invalid submit plus focus first error"],
+        [31,"Loading","Skeletons cross-fade into content with matching geometry"],
+        [32,"Loading","Optimistic updates with rollback toast on failure"],
+        [33,"Loading","Real progress percentages (or honest indeterminate state)"],
+        [34,"Loading","Undo action inside dismissible toast notifications"],
+        [35,"Loading","Helpful empty states with one clear next action"],
+        [36,"Loading","Error screens with plain cause and working Retry button"],
+        [37,"Loading","Persistent offline banner and brief reconnected confirmation"],
+        [38,"Loading","Blurred or dominant-color image placeholders on load"],
+        [39,"Loading","Pull to refresh with clear threshold and settle"],
+        [40,"Loading","Subtle badge pop with full unread count in aria-label"],
+        [41,"Delight","Draggable cards tilt with horizontal speed (clamped)"],
+        [42,"Delight","Liquid-fill favorite heart with crisp visible stroke"],
+        [43,"Delight","Swipe row actions paired with visible desktop/keyboard buttons"],
+        [44,"Delight","Drag to reorder making room, with keyboard reorder option"],
+        [45,"Delight","Long-press previews alongside normal click/context menu"],
+        [46,"Delight","Subtle haptics only on key mobile confirmations"],
+        [47,"Delight","Confetti reserved for major milestones (<2.5s, cleaned up)"],
+        [48,"Delight","Smooth accordion expansion via CSS Grid (0fr → 1fr)"],
+        [49,"Delight","Card lift on hover (fine-pointer desktop only)"],
+        [50,"Delight","Light/dark theme toggle persisted in localStorage"],
+        [51,"Accessibility","Respect prefers-reduced-motion in CSS and JS"],
+        [52,"Accessibility","Visible :focus-visible rings (≥2px, 3:1 contrast)"],
+        [53,"Accessibility","Touch targets at least 44×44 px"],
+        [54,"Accessibility","WCAG AA contrast (≥4.5:1 text, ≥3:1 UI/large text)"],
+        [55,"Accessibility","Never rely on color alone (pair with icon/text)"],
+        [56,"Accessibility","Descriptive aria-label on icon buttons; hide decorative SVGs"],
+        [57,"Accessibility","Full keyboard navigation (roving tabindex, Escape, focus return)"],
+        [58,"Accessibility","Text scales cleanly to 200% without clipping or overlap"],
+        [59,"Accessibility","Tooltips trigger on hover and focus, dismiss on Escape"],
+        [60,"Accessibility","Keep standard UI transitions crisp at 150–300 ms"],
       ];
       const STORE_KEY = "mi-audit-60-v1";
       let checked = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
