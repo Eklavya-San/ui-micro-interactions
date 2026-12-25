@@ -1,0 +1,83 @@
+/* UI Micro-Interactions — Motion Tokens, Touch Targets & Reduced-Motion Guards
+ * Import once at your app root. Respects OS preference and optional
+ * [data-reduced-motion="true"] attribute for live testing / user override.
+ */
+
+:root {
+  /* Durations (most UI transitions: 150–300ms) */
+  --mi-duration-instant: 90ms;
+  --mi-duration-press: 100ms;
+  --mi-duration-fast: 150ms;
+  --mi-duration-base: 240ms;
+  --mi-duration-slow: 300ms;
+  --mi-duration-morph: 340ms;
+  --mi-duration-shake: 360ms;
+  --mi-duration-hold: 1200ms;
+
+  /* Easing Curves */
+  --mi-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mi-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --mi-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --mi-ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --mi-ease-lead: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --mi-ease-trail: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Tab Pill Asymmetric Timing */
+  --mi-pill-lead: 220ms var(--mi-ease-lead) 0ms;
+  --mi-pill-trail: 280ms var(--mi-ease-trail) 75ms;
+
+  /* Safe Offsets, Scales & Press Depth */
+  --mi-press-scale: 0.97;
+  --mi-lift-y: -4px;
+  --mi-menu-scale-from: 0.92;
+  --mi-toggle-stretch: 1.28;
+  --mi-magnetic-body-max: 10px;
+  --mi-magnetic-label-max: 15px;
+  --mi-tilt-max: 12deg;
+
+  /* Accessibility Defaults */
+  --mi-touch-min: 44px;
+  --mi-focus-width: 2px;
+  --mi-focus-offset: 2px;
+}
+
+/* Global Reduced-Motion Override (OS setting) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mi-duration-press: 1ms;
+    --mi-duration-fast: 1ms;
+    --mi-duration-base: 1ms;
+    --mi-duration-slow: 1ms;
+    --mi-duration-morph: 1ms;
+    --mi-duration-shake: 1ms;
+    --mi-pill-lead: 1ms linear 0ms;
+    --mi-pill-trail: 1ms linear 0ms;
+    --mi-press-scale: 1;
+    --mi-lift-y: 0px;
+    --mi-menu-scale-from: 1;
+    --mi-toggle-stretch: 1;
+    --mi-magnetic-body-max: 0px;
+    --mi-magnetic-label-max: 0px;
+    --mi-tilt-max: 0deg;
+    /* Note: --mi-duration-hold intentionally stays intact for safety! */
+  }
+}
+
+/* Opt-in Simulation / In-App Toggle */
+[data-reduced-motion="true"] {
+  --mi-duration-press: 1ms;
+  --mi-duration-fast: 1ms;
+  --mi-duration-base: 1ms;
+  --mi-duration-slow: 1ms;
+  --mi-duration-morph: 1ms;
+  --mi-duration-shake: 1ms;
+  --mi-pill-lead: 1ms linear 0ms;
+  --mi-pill-trail: 1ms linear 0ms;
+  --mi-press-scale: 1;
+  --mi-lift-y: 0px;
+  --mi-menu-scale-from: 1;
+  --mi-toggle-stretch: 1;
+  --mi-magnetic-body-max: 0px;
+  --mi-magnetic-label-max: 0px;
+  --mi-tilt-max: 0deg;
+}

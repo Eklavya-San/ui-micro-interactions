@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-reduced-motion="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Micro-Interactions — 60-Item System & Playground</title>
+    <link rel="stylesheet" href="../skills/ui-micro-interactions/references/tokens.css" />
+    <style>
+      :root {
+        --bg: #09090b;
+        --card: #141416;
+        --inset: #1d1d21;
+        --border: #27272a;
+        --border-strong: #3f3f46;
+        --fg: #fafafa;
+        --muted: #a1a1aa;
+        --primary: #ededed;
+        --primary-fg: #0c0c0e;
+        --secondary: #27272a;
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.16);
+        --success: #22c55e;
+        --success-soft: rgba(34, 197, 94, 0.16);
+        --warn: #f59e0b;
+        --warn-soft: rgba(245, 158, 11, 0.16);
+        --info: #60a5fa;
+        --rose: #f43f5e;
+        --skeleton-base: rgba(255, 255, 255, 0.08);
+        --skeleton-sheen: rgba(255, 255, 255, 0.15);
+        --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+        --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      [data-theme="light"] {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --inset: #f1f5f9;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --fg: #09090b;
+        --muted: #64748b;
+        --primary: #0f172a;
+        --primary-fg: #ffffff;
+        --secondary: #f1f5f9;
+        --danger: #dc2626;
+        --danger-soft: rgba(220, 38, 38, 0.1);
+        --success: #16a34a;
+        --success-soft: rgba(22, 163, 74, 0.12);
+        --warn: #b45309;
+        --warn-soft: rgba(245, 158, 11, 0.14);
+        --info: #2563eb;
+        --rose: #e11d48;
+        --skeleton-base: rgba(15, 23, 42, 0.08);
+        --skeleton-sheen: rgba(255, 255, 255, 0.7);
+        --shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      [data-reduced-motion="true"] { scroll-behavior: auto; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* 14. Auto-hiding header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(12px);
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        border-bottom: 1px solid var(--border);
+        transition: transform var(--mi-duration-base) var(--mi-ease-out);
+      }
+      .topbar[data-hidden="true"]:not(:focus-within) {
+        transform: translateY(-100%);
+      }
+      .topbar-inner {
+        width: min(1180px, 100% - 32px);
+        margin: 0 auto;
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 8px 0;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--fg); }
+      .brand h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+      .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+      .pill-btn {
+        appearance: none;
+        min-height: 40px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--fg);
+        border-radius: 999px;
+        padding: 0 14px;
+        font: 500 13px/1 var(--font);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform var(--mi-duration-press) var(--mi-ease-out),
+                    background var(--mi-duration-fast) var(--mi-ease-out),
+                    border-color var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .pill-btn:hover { border-color: var(--border-strong); }
+      .pill-btn:active { transform: scale(var(--mi-press-scale)); }
+      .pill-btn[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+      }
+      .pill-btn.primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+      }
+      button:focus-visible, input:focus-visible, a:focus-visible {
+        outline: var(--mi-focus-width) solid var(--fg);
+        outline-offset: var(--mi-focus-offset);
+      }
+
+      /* Offline Banner (#37) */
+      .net-banner {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px 16px;
+        font: 600 13px/1.3 var(--font);
+      }
+      .net-banner[data-mode="offline"] { display: flex; background: var(--warn-soft); color: var(--warn); border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+      .net-banner[data-mode="online"] { display: flex; background: var(--success-soft); color: var(--success); border-bottom: 1px solid color-mix(in srgb, var(--success) 35%, transparent); }
+
+      .container {
+        width: min(1180px, 100% - 32px);
+        margin: 0 auto;
+        padding-bottom: 88px;
+      }
+
+      .hero {
+        padding: 36px 0 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .hero-kicker {
+        font: 600 12px/1 var(--mono);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .hero h2 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 42px);
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+      }
+      .hero p { margin: 0; max-width: 72ch; color: var(--muted); font-size: 15px; }
+      .hero a { color: var(--fg); text-underline-offset: 3px; }
+
+      .section-nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 8px 0 18px;
+      }
+      .section-nav a {
+        text-decoration: none;
+        font: 500 12px/1 var(--font);
+        color: var(--muted);
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        transition: color var(--mi-duration-fast) var(--mi-ease-out), border-color var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .section-nav a:hover, .section-nav a[aria-current="location"] {
+        color: var(--fg);
+        border-color: var(--border-strong);
+      }
+
+      .section { margin-top: 38px; scroll-margin-top: 84px; }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sec-head h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+      .sec-head span { font: 500 12px/1 var(--mono); color: var(--muted); }
+
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      @media (max-width: 960px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 760px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 224px;
+      }
+      .card.lift {
+        transition: transform var(--mi-duration-fast) var(--mi-ease-out),
+                    box-shadow var(--mi-duration-fast) var(--mi-ease-out),
+                    border-color var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .card.lift:hover { transform: translateY(var(--mi-lift-y)); border-color: var(--border-strong); box-shadow: var(--shadow); }
+      }
+      .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+      .card h4 { margin: 0; font-size: 15px; font-weight: 600; }
+      .card p.desc { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+      .badge-num {
+        font: 600 11px/1 var(--mono);
+        color: var(--muted);
+        background: var(--inset);
+        padding: 5px 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+      .stage {
+        flex: 1;
+        min-height: 118px;
+        background: var(--inset);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+      }
+      .hint { font: 500 11.5px/1.35 var(--mono); color: var(--muted); text-align: center; }
+
+      /* 1. Toggle Squash */
+      .mi-switch {
+        position: relative; width: 64px; height: 36px; border-radius: 999px;
+        border: 1px solid var(--border-strong); background: var(--secondary); cursor: pointer; padding: 0;
+        transition: background var(--mi-duration-base) var(--mi-ease-out), border-color var(--mi-duration-base) var(--mi-ease-out);
+      }
+      .mi-switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+      .mi-switch__knob {
+        position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 999px; background: var(--fg);
+        transition: transform var(--mi-duration-base) var(--mi-ease-spring), width var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .mi-switch[aria-checked="true"] .mi-switch__knob { transform: translateX(28px); background: var(--primary-fg); }
+      .mi-switch:active .mi-switch__knob { width: 34px; }
+      .mi-switch[aria-checked="true"]:active .mi-switch__knob { transform: translateX(20px); }
+      [data-reduced-motion="true"] .mi-switch:active .mi-switch__knob { width: 26px; }
+      [data-reduced-motion="true"] .mi-switch[aria-checked="true"]:active .mi-switch__knob { transform: translateX(28px); }
+
+      /* 2. Hold to Confirm */
+      .hold-btn {
+        position: relative; overflow: hidden; isolation: isolate; min-width: 192px; min-height: var(--mi-touch-min);
+        padding: 0 22px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+        background: var(--danger-soft); color: var(--danger); font: 600 14px/1 var(--font); cursor: pointer;
+        touch-action: none; user-select: none;
+      }
+      .hold-btn__fill {
+        position: absolute; inset: 0; z-index: -1; background: var(--danger); opacity: 0.28;
+        transform: scaleX(0); transform-origin: left center; transition: transform 160ms var(--mi-ease-out);
+      }
+      .hold-btn[data-state="holding"] .hold-btn__fill { transform: scaleX(1); transition: transform var(--mi-duration-hold) linear; }
+      .hold-btn[data-state="done"] { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+      /* 3. Magnetic */
+      .mag-btn {
+        appearance: none; min-height: var(--mi-touch-min); border: 1px solid var(--border-strong);
+        background: var(--primary); color: var(--primary-fg); border-radius: 999px; padding: 14px 28px;
+        font: 600 14px/1 var(--font); cursor: pointer; transition: transform 220ms var(--mi-ease-out);
+      }
+      .mag-btn__label { display: inline-block; transition: transform 240ms var(--mi-ease-out); }
+      .mag-btn.free, .mag-btn.free .mag-btn__label { transition: none; }
+
+      /* 4. Button to Progress */
+      .prog-anchor { width: 192px; height: 44px; display: grid; place-items: center; }
+      .prog-btn {
+        position: relative; width: 100%; height: 44px; padding: 0; border: 1px solid transparent; border-radius: 999px;
+        background: var(--primary); color: var(--primary-fg); font: 600 14px/1 var(--font); cursor: pointer;
+        overflow: hidden; display: grid; place-items: center;
+        transition: height var(--mi-duration-morph) var(--mi-ease-in-out), background var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .prog-btn__bar {
+        position: absolute; inset: 0; background: var(--success); transform: scaleX(var(--p, 0));
+        transform-origin: left center; opacity: 0; transition: transform 90ms linear, opacity var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .prog-btn__label { position: relative; z-index: 1; transition: opacity var(--mi-duration-fast) var(--mi-ease-out); }
+      .prog-btn[data-state="loading"] { height: 12px; background: var(--secondary); border-color: var(--border-strong); cursor: progress; }
+      .prog-btn[data-state="loading"] .prog-btn__bar { opacity: 1; }
+      .prog-btn[data-state="loading"] .prog-btn__label { opacity: 0; }
+      .prog-btn[data-state="done"] { background: var(--success); color: #fff; }
+      [data-reduced-motion="true"] .prog-btn[data-state="loading"] { height: 44px; color: var(--fg); }
+      [data-reduced-motion="true"] .prog-btn[data-state="loading"] .prog-btn__bar { opacity: 0.25; }
+      [data-reduced-motion="true"] .prog-btn[data-state="loading"] .prog-btn__label { opacity: 1; }
+
+      /* 9 & 10. Slider & Rolling Counter */
+      .slider-wrap { width: 100%; max-width: 240px; display: flex; flex-direction: column; gap: 6px; }
+      .slider-bubble {
+        align-self: flex-start; font: 600 12px/1 var(--mono); background: var(--primary); color: var(--primary-fg);
+        padding: 4px 8px; border-radius: 999px; font-variant-numeric: tabular-nums;
+      }
+      input[type="range"] { width: 100%; accent-color: var(--fg); }
+      .qty-row { display: inline-flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px; }
+      .qty-btn { width: 38px; height: 38px; border-radius: 999px; border: 0; background: var(--inset); color: var(--fg); font: 600 18px/1 var(--font); cursor: pointer; }
+      .qty-btn:active { transform: scale(var(--mi-press-scale)); }
+      .qty-win { width: 42px; height: 28px; overflow: hidden; display: grid; place-items: center; font: 700 17px/28px var(--mono); font-variant-numeric: tabular-nums; }
+      .qty-val { display: inline-block; }
+
+      /* 11. Tabs */
+      .tabs-bar { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); }
+      .tabs-pill {
+        position: absolute; top: 4px; bottom: 4px; left: 4px; right: 4px; border-radius: 999px; background: var(--primary); z-index: 0;
+        transition: left var(--left-tr, var(--mi-pill-lead)), right var(--right-tr, var(--mi-pill-lead));
+      }
+      .tab-btn {
+        position: relative; z-index: 1; border: 0; background: transparent; color: var(--muted); padding: 8px 14px;
+        border-radius: 999px; font: 500 13px/1 var(--font); cursor: pointer; white-space: nowrap;
+      }
+      .tab-btn[aria-selected="true"] { color: var(--primary-fg); }
+
+      /* 12. Origin-aware menu */
+      .menu-row { width: 100%; max-width: 300px; display: flex; justify-content: space-between; position: relative; }
+      .menu-wrap { position: relative; }
+      .menu-pop {
+        position: absolute; top: calc(100% + 8px); min-width: 158px; padding: 6px; border-radius: 14px;
+        background: var(--card); border: 1px solid var(--border-strong); box-shadow: var(--shadow); z-index: 20;
+        opacity: 0; transform: scale(var(--mi-menu-scale-from)); pointer-events: none;
+        transition: opacity var(--mi-duration-instant) var(--mi-ease-in), transform var(--mi-duration-instant) var(--mi-ease-in);
+      }
+      .menu-pop.left { left: 0; transform-origin: top left; }
+      .menu-pop.right { right: 0; transform-origin: top right; }
+      .menu-pop[data-open="true"] {
+        opacity: 1; transform: scale(1); pointer-events: auto;
+        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .menu-item { width: 100%; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 8px 10px; border-radius: 8px; font: 500 13px/1.2 var(--font); cursor: pointer; }
+      .menu-item:hover { background: var(--inset); }
+      .menu-item.danger { color: var(--danger); }
+
+      /* 13. Search expand */
+      .search-bar { width: 100%; max-width: 320px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+      .search-expand { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--border); background: var(--card); padding: 0 4px; height: 40px; }
+      .search-icon-btn { width: 32px; height: 32px; border-radius: 999px; border: 0; background: transparent; color: var(--fg); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+      .search-tray { display: grid; grid-template-columns: 0fr; transition: grid-template-columns var(--mi-duration-base) var(--mi-ease-out); }
+      .search-expand[data-open="true"] .search-tray { grid-template-columns: 1fr; }
+      .search-inner { overflow: hidden; min-width: 0; }
+      .search-input { width: 155px; height: 34px; border: 0; background: transparent; color: var(--fg); padding: 0 8px 0 4px; font: 400 13px/1 var(--font); }
+      .search-input:focus { outline: none; }
+
+      /* Forms (#21–30) */
+      .field-group { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+      .float-field { position: relative; width: 100%; }
+      .float-input {
+        width: 100%; min-height: var(--mi-touch-min); border-radius: 12px; border: 1px solid var(--border-strong);
+        background: var(--card); color: var(--fg); padding: 14px 44px 10px 14px; font: 400 14px/1.2 var(--font);
+      }
+      .float-input::placeholder { color: transparent; }
+      .float-label {
+        position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted);
+        pointer-events: none; background: var(--card); padding: 0 4px;
+        transition: top var(--mi-duration-fast) var(--mi-ease-out), font-size var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .float-input:focus + .float-label, .float-input:not(:placeholder-shown) + .float-label {
+        top: -7px; font-size: 11px; transform: translateY(0); color: var(--fg);
+      }
+      .eye-btn {
+        position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+        border: 0; background: transparent; color: var(--muted); border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
+      }
+      .field-err { font-size: 12px; color: var(--danger); min-height: 16px; }
+      .pw-rules { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+      .pw-rules li[data-ok="true"] { color: var(--success); }
+      @keyframes mi-shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-5px); }
+        40%, 80% { transform: translateX(5px); }
+      }
+      .shake { animation: mi-shake var(--mi-duration-shake) var(--mi-ease-out); }
+      [data-reduced-motion="true"] .shake { animation: none; }
+
+      .autosave-row { width: 100%; display: flex; justify-content: space-between; font: 500 12px/1 var(--mono); color: var(--muted); }
+
+      /* 31. Skeleton */
+      .handoff-wrap { width: 100%; display: grid; }
+      .handoff-wrap > * {
+        grid-area: 1 / 1; display: flex; align-items: center; gap: 12px; padding: 12px;
+        border-radius: 12px; background: var(--card); border: 1px solid var(--border);
+        transition: opacity var(--mi-duration-morph) var(--mi-ease-out), transform var(--mi-duration-morph) var(--mi-ease-out);
+      }
+      .handoff-content { opacity: 0; transform: translateY(6px); pointer-events: none; }
+      .handoff-wrap[data-loaded="true"] .handoff-skeleton { opacity: 0; pointer-events: none; }
+      .handoff-wrap[data-loaded="true"] .handoff-content { opacity: 1; transform: none; pointer-events: auto; }
+      .sk-box { position: relative; overflow: hidden; background: var(--skeleton-base); border-radius: 8px; }
+      .sk-box::after {
+        content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+        transform: translateX(-100%); animation: sk-slide 1.35s ease-in-out infinite;
+      }
+      @keyframes sk-slide { to { transform: translateX(100%); } }
+      [data-reduced-motion="true"] .sk-box::after { animation: none; opacity: 0; }
+      [data-reduced-motion="true"] .handoff-content { transform: none; }
+
+      /* 41. Tilt & 42. Heart */
+      .tilt-zone { width: 100%; height: 104px; display: grid; place-items: center; overflow: hidden; }
+      .tilt-card {
+        width: 168px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border-strong);
+        cursor: grab; user-select: none; touch-action: none; transform-origin: 50% 20%; will-change: transform;
+      }
+      .tilt-card:active { cursor: grabbing; }
+      .heart-btn {
+        display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px;
+        border-radius: 999px; border: 1px solid var(--border-strong); background: var(--card); color: var(--rose);
+        font: 600 14px/1 var(--font); cursor: pointer;
+      }
+      .heart-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--rose) 12%, transparent); border-color: color-mix(in srgb, var(--rose) 48%, transparent); }
+      .heart-liquid { transform: translateY(25px); transition: transform 650ms var(--mi-ease-out); }
+      .heart-btn[aria-pressed="true"] .heart-liquid { transform: translateY(-2px); }
+      .heart-btn[aria-pressed="true"].sloshing .heart-wave { animation: heart-slosh 900ms var(--mi-ease-out) forwards; }
+      .heart-btn[aria-pressed="true"].sloshing .heart-svg { animation: heart-pop 420ms var(--mi-ease-spring); }
+      @keyframes heart-slosh { from { transform: translateX(0); } to { transform: translateX(-24px); } }
+      @keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+      [data-reduced-motion="true"] .heart-liquid { transition: none; }
+      [data-reduced-motion="true"] .heart-btn.sloshing .heart-wave,
+      [data-reduced-motion="true"] .heart-btn.sloshing .heart-svg { animation: none; }
+
+      /* 48. Smooth Accordion */
+      .acc { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+      .acc-btn {
+        width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+        border: 0; background: transparent; color: var(--fg); font: 600 13px/1.2 var(--font); cursor: pointer;
+      }
+      .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--mi-duration-base) var(--mi-ease-out); }
+      .acc[data-open="true"] .acc-panel { grid-template-rows: 1fr; }
+      .acc-inner { overflow: hidden; }
+      .acc-copy { padding: 0 14px 12px; font-size: 12.5px; color: var(--muted); }
+      .acc-chev { transition: transform var(--mi-duration-fast) var(--mi-ease-out); }
+      .acc[data-open="true"] .acc-chev { transform: rotate(180deg); }
+
+      /* 59. Tooltip on hover & focus */
+      .tt-wrap { position: relative; display: inline-flex; }
+      .tt-box {
+        position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px);
+        white-space: nowrap; background: var(--primary); color: var(--primary-fg); font: 500 12px/1 var(--font);
+        padding: 7px 10px; border-radius: 8px; opacity: 0; pointer-events: none;
+        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .tt-wrap:hover .tt-box, .tt-wrap:focus-within .tt-box { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* Toast (#34) */
+      .toast-host { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none; }
+      .toast {
+        display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border-strong);
+        border-radius: 999px; padding: 10px 10px 10px 18px; box-shadow: var(--shadow); font-size: 13px;
+        opacity: 0; transform: translateY(14px); pointer-events: none;
+        transition: opacity var(--mi-duration-fast) var(--mi-ease-out), transform var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .toast[data-open="true"] { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+      /* Command Palette (#18) */
+      .cmd-backdrop {
+        position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.55); display: grid; place-items: start center;
+        padding-top: 12vh; opacity: 0; pointer-events: none; transition: opacity var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .cmd-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+      .cmd-modal {
+        width: min(520px, 100% - 32px); background: var(--card); border: 1px solid var(--border-strong);
+        border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
+        transform: scale(0.96); transition: transform var(--mi-duration-fast) var(--mi-ease-out);
+      }
+      .cmd-backdrop[data-open="true"] .cmd-modal { transform: scale(1); }
+      .cmd-input { width: 100%; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--fg); padding: 15px 18px; font: 400 15px/1.2 var(--font); }
+      .cmd-input:focus { outline: none; }
+      .cmd-list { max-height: 280px; overflow: auto; padding: 6px; display: grid; gap: 2px; }
+      .cmd-item { width: 100%; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 10px 12px; border-radius: 10px; font: 500 13px/1.2 var(--font); cursor: pointer; display: flex; justify-content: space-between; }
+      .cmd-item:hover, .cmd-item[data-active="true"] { background: var(--inset); }
+
+      /* 60-Item Audit Checklist */
+      .audit-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+      .audit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      @media (max-width: 760px) { .audit-grid { grid-template-columns: 1fr; } }
+      .audit-row {
+        display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px;
+        background: var(--card); border: 1px solid var(--border); cursor: pointer; font-size: 13px;
+      }
+      .audit-row input { margin-top: 3px; accent-color: var(--success); width: 16px; height: 16px; flex-shrink: 0; }
+      .audit-row small { display: block; font: 500 11px/1.3 var(--mono); color: var(--muted); }
+      .audit-row[data-checked="true"] span.t { text-decoration: line-through; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div id="netBanner" class="net-banner" role="status" aria-live="polite" data-mode="hidden"></div>
+
+    <header id="topbar" class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>UI Micro-Interactions · 60 Patterns</h1>
+        </div>
+        <div class="controls">
+          <button id="cmdOpenBtn" class="pill-btn" type="button">⌘K Palette</button>
+          <button id="motionToggle" class="pill-btn" type="button" aria-pressed="false">
+            Reduced motion: <span id="motionState">Off</span>
+          </button>
+          <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false">
+            Theme: <span id="themeState">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <span class="hero-kicker">Skill Project · 6 Categories · Accessibility First</span>
+        <h2>60 UI Micro-Interactions &amp; Polish Standards</h2>
+        <p>
+          Expanded from the <a href="https://facebook.com/reel/2286968352177796/" target="_blank" rel="noreferrer">Facebook Reel by Braxton Bruzzy</a>.
+          Header hides gently when scrolling down and returns on scroll up (<code>#14</code>). Press <code>⌘K</code> / <code>Ctrl+K</code> anytime for the command palette (<code>#18</code>). Toggle <strong>Reduced motion</strong> above to test fallbacks live.
+        </p>
+        <nav class="section-nav" aria-label="Categories">
+          <a href="#buttons">1. Buttons &amp; Controls</a>
+          <a href="#nav">2. Navigation &amp; Menus</a>
+          <a href="#forms">3. Forms</a>
+          <a href="#loading">4. Loading &amp; Feedback</a>
+          <a href="#delight">5. Gestures &amp; Delight</a>
+          <a href="#a11y">6. A11y &amp; 60-Item Audit</a>
+        </nav>
+      </section>
+
+      <!-- 1. BUTTONS -->
+      <section id="buttons" class="section">
+        <div class="sec-head">
+          <h3>1. Buttons &amp; Controls</h3>
+          <span>#1–#10 · Live Demos</span>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-head"><div><h4>Toggle squash</h4><p class="desc">Knob stretches mid-slide then settles round.</p></div><span class="badge-num">#1</span></div>
+            <div class="stage">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <button id="squashSwitch" class="mi-switch" type="button" role="switch" aria-checked="false" aria-label="Notifications"><span class="mi-switch__knob" aria-hidden="true"></span></button>
+                <span id="switchLabel" style="font-weight:600;font-size:14px;">Off</span>
+              </div>
+              <span class="hint">Click or press-hold briefly</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Hold to confirm</h4><p class="desc">Releasing early cancels destructive deletes.</p></div><span class="badge-num">#2</span></div>
+            <div class="stage">
+              <button id="holdBtn" class="hold-btn" type="button" data-state="idle" aria-live="polite">
+                <span class="hold-btn__fill" aria-hidden="true"></span>
+                <span id="holdLabel">Hold to delete</span>
+              </button>
+              <span class="hint" id="holdHint">Hold 1.2s (Space/Enter supported)</span>
+              <button id="holdReset" class="pill-btn" type="button" style="min-height:30px;font-size:12px;" hidden>Reset</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Magnetic button</h4><p class="desc">Body leans to cursor; label shifts slightly further.</p></div><span class="badge-num">#3</span></div>
+            <div class="stage">
+              <button id="magBtn" class="mag-btn" type="button"><span id="magLabel" class="mag-btn__label">Hover &amp; lean</span></button>
+              <span class="hint" id="magHint">Desktop fine pointer + motion</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Button → progress</h4><p class="desc">Morphs in place, locks double-submit, returns.</p></div><span class="badge-num">#4/#6/#7</span></div>
+            <div class="stage">
+              <div class="prog-anchor">
+                <button id="progBtn" class="prog-btn" type="button" data-state="idle" aria-live="polite">
+                  <span class="prog-btn__bar" aria-hidden="true"></span>
+                  <span id="progLabel" class="prog-btn__label">Export report</span>
+                </button>
+              </div>
+              <span class="hint" id="progHint">Fixed width prevents layout shift</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Copy → "Copied" + Press</h4><p class="desc">Scale-down tap + live confirmation feedback.</p></div><span class="badge-num">#5/#8</span></div>
+            <div class="stage">
+              <button id="copyBtn" class="pill-btn primary" type="button" aria-live="polite">Copy CLI command</button>
+              <span class="hint"><code>npx skills add ui-micro-interactions</code></span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Slider &amp; Rolling Qty</h4><p class="desc">Live value readout + directional digit roll.</p></div><span class="badge-num">#9/#10</span></div>
+            <div class="stage">
+              <div class="slider-wrap">
+                <span id="sliderVal" class="slider-bubble">64%</span>
+                <input id="rangeInput" type="range" min="0" max="100" value="64" aria-label="Opacity percentage" />
+              </div>
+              <div class="qty-row">
+                <button id="qtyMinus" class="qty-btn" type="button" aria-label="Decrease quantity">−</button>
+                <div class="qty-win"><span id="qtyVal" class="qty-val">3</span></div>
+                <button id="qtyPlus" class="qty-btn" type="button" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. NAV -->
+      <section id="nav" class="section">
+        <div class="sec-head">
+          <h3>2. Navigation &amp; Menus</h3>
+          <span>#11–#20 · Scroll down to test auto-hide header</span>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-head"><div><h4>Tab pill glide</h4><p class="desc">Leading edge darts first; trailing edge follows.</p></div><span class="badge-num">#11</span></div>
+            <div class="stage">
+              <div id="tabsBar" class="tabs-bar" role="tablist" aria-label="Tabs">
+                <span id="tabsPill" class="tabs-pill" aria-hidden="true"></span>
+                <button class="tab-btn" role="tab" type="button" aria-selected="true" tabindex="0">All</button>
+                <button class="tab-btn" role="tab" type="button" aria-selected="false" tabindex="-1">UI</button>
+                <button class="tab-btn" role="tab" type="button" aria-selected="false" tabindex="-1">Forms</button>
+                <button class="tab-btn" role="tab" type="button" aria-selected="false" tabindex="-1">A11y</button>
+              </div>
+              <span class="hint">Click tabs or press ← / →</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Origin-aware menus</h4><p class="desc">Expands from the exact trigger corner.</p></div><span class="badge-num">#12</span></div>
+            <div class="stage">
+              <div class="menu-row">
+                <div class="menu-wrap">
+                  <button class="pill-btn menu-trigger" type="button" aria-expanded="false" aria-controls="mLeft">Left ▾</button>
+                  <div id="mLeft" class="menu-pop left" role="menu" data-open="false">
+                    <button class="menu-item" type="button" role="menuitem">Duplicate</button>
+                    <button class="menu-item" type="button" role="menuitem">Copy link</button>
+                    <button class="menu-item danger" type="button" role="menuitem">Archive</button>
+                  </div>
+                </div>
+                <div class="menu-wrap">
+                  <button class="pill-btn menu-trigger" type="button" aria-expanded="false" aria-controls="mRight">Right ▾</button>
+                  <div id="mRight" class="menu-pop right" role="menu" data-open="false">
+                    <button class="menu-item" type="button" role="menuitem">Share view</button>
+                    <button class="menu-item" type="button" role="menuitem">Export JSON</button>
+                    <button class="menu-item danger" type="button" role="menuitem">Remove</button>
+                  </div>
+                </div>
+              </div>
+              <span class="hint">Escape closes &amp; restores focus</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Search icon expand</h4><p class="desc">Unfolds smoothly via <code>0fr → 1fr</code>.</p></div><span class="badge-num">#13</span></div>
+            <div class="stage">
+              <div class="search-bar">
+                <span class="badge-num" style="padding:10px 12px;">Filter</span>
+                <div id="searchExpand" class="search-expand" data-open="false">
+                  <button id="searchToggle" class="search-icon-btn" type="button" aria-expanded="false" aria-label="Search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </button>
+                  <div class="search-tray"><div class="search-inner"><input id="searchInput" class="search-input" type="search" placeholder="Search…" aria-label="Search items" /></div></div>
+                </div>
+              </div>
+              <span class="hint">Click icon · Escape collapses if empty</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. FORMS -->
+      <section id="forms" class="section">
+        <div class="sec-head">
+          <h3>3. Forms</h3>
+          <span>#21–#30 · Inline Blur Validation, Checklist &amp; Autosave</span>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><div><h4>Floating label, inline error &amp; shake</h4><p class="desc">Validates on blur, explains how to fix, shakes gently on invalid submit.</p></div><span class="badge-num">#21–23/#30</span></div>
+            <div class="stage">
+              <form id="demoForm" class="field-group" novalidate style="max-width:340px;">
+                <div class="float-field" id="emailField">
+                  <input id="emailInput" class="float-input" type="email" inputmode="email" autocomplete="email" placeholder="Work email" aria-describedby="emailErr" />
+                  <label class="float-label" for="emailInput">Work email</label>
+                </div>
+                <div id="emailErr" class="field-err" role="alert"></div>
+                <div class="float-field">
+                  <input id="pwInput" class="float-input" type="password" placeholder="Password" />
+                  <label class="float-label" for="pwInput">Password</label>
+                  <button id="pwToggle" class="eye-btn" type="button" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+                <ul class="pw-rules" aria-label="Password requirements">
+                  <li id="rLen" data-ok="false">○ At least 8 characters</li>
+                  <li id="rNum" data-ok="false">○ Contains a number</li>
+                </ul>
+                <button class="pill-btn primary" type="submit" style="margin-top:6px;">Validate &amp; Submit</button>
+              </form>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Autosave + character counter</h4><p class="desc">Debounced save status and live warning near character limit.</p></div><span class="badge-num">#28/#29</span></div>
+            <div class="stage">
+              <div class="field-group" style="max-width:340px;">
+                <textarea id="bioInput" rows="3" maxlength="80" placeholder="Short bio (autosaves after pause)…" style="width:100%;border-radius:12px;border:1px solid var(--border-strong);background:var(--card);color:var(--fg);padding:12px;font:400 13.5px/1.4 var(--font);resize:vertical;"></textarea>
+                <div class="autosave-row">
+                  <span id="saveStatus" aria-live="polite">Idle</span>
+                  <span id="charCount">0 / 80</span>
+                </div>
+              </div>
+              <span class="hint">Type a few words and pause 600ms</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. LOADING & FEEDBACK -->
+      <section id="loading" class="section">
+        <div class="sec-head">
+          <h3>4. Loading &amp; Feedback</h3>
+          <span>#31–#40 · Skeleton, Undo Toast &amp; Connectivity Banner</span>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-head"><div><h4>Skeleton handoff</h4><p class="desc">Same grid cell cross-fades cleanly with zero CLS.</p></div><span class="badge-num">#31</span></div>
+            <div class="stage">
+              <div id="handoffWrap" class="handoff-wrap" data-loaded="false" aria-busy="true">
+                <div class="handoff-skeleton" aria-hidden="true">
+                  <div class="sk-box" style="width:40px;height:40px;border-radius:999px;flex-shrink:0;"></div>
+                  <div style="flex:1;display:grid;gap:7px;"><div class="sk-box" style="height:12px;width:62%;"></div><div class="sk-box" style="height:10px;width:84%;"></div></div>
+                </div>
+                <div class="handoff-content">
+                  <div style="width:40px;height:40px;border-radius:999px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;">BB</div>
+                  <div><strong style="display:block;font-size:13px;">Braxton Bruzzy</strong><span style="font-size:11.5px;color:var(--muted);">Motion Systems</span></div>
+                </div>
+              </div>
+              <button id="replaySk" class="pill-btn" type="button">Replay load</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Undo toast</h4><p class="desc">Acts immediately; offers reversible undo window.</p></div><span class="badge-num">#34</span></div>
+            <div class="stage">
+              <button id="archiveBtn" class="pill-btn" type="button">Archive draft</button>
+              <span class="hint" id="draftState">Status: Active draft</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Offline &amp; reconnected banner</h4><p class="desc">Clear persistent bar offline; brief confirmation online.</p></div><span class="badge-num">#37</span></div>
+            <div class="stage">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <button id="simOffline" class="pill-btn" type="button">Simulate offline</button>
+                <button id="simOnline" class="pill-btn" type="button">Reconnect</button>
+              </div>
+              <span class="hint">Watch banner at very top of page</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. GESTURES & DELIGHT -->
+      <section id="delight" class="section">
+        <div class="sec-head">
+          <h3>5. Gestures &amp; Delight</h3>
+          <span>#41–#50 · Gated by Reduced Motion &amp; Fine Pointer</span>
+        </div>
+        <div class="grid-3">
+          <article class="card lift">
+            <div class="card-head"><div><h4>Velocity tilt + card lift</h4><p class="desc">Tilts with drag speed; card lifts subtly on hover.</p></div><span class="badge-num">#41/#49</span></div>
+            <div class="stage">
+              <div class="tilt-zone">
+                <div id="tiltCard" class="tilt-card" role="group" aria-label="Draggable tilt card">
+                  <strong style="font-size:13px;display:block;">Drag sideways</strong>
+                  <span id="tiltReadout" style="font-size:11px;color:var(--muted);">Tilt: 0.0°</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Liquid-fill heart</h4><p class="desc">Clipped SVG wave rises and sloshes inside outline.</p></div><span class="badge-num">#42</span></div>
+            <div class="stage">
+              <button id="heartBtn" class="heart-btn" type="button" aria-pressed="false" aria-label="Favourite">
+                <svg class="heart-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                  <defs><clipPath id="hc"><path d="M12 20.4s-7.4-4.7-9.6-9C.9 8.2 2.9 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.9 1.5-1.8 3.1-2.9 5.2-2.9 3.9 0 5.9 3.7 4.4 6.9-2.2 4.3-9.6 9-9.6 9z"/></clipPath></defs>
+                  <g clip-path="url(#hc)"><g class="heart-liquid"><path class="heart-wave" d="M-24 6 Q-18 1.5 -12 6 T0 6 T12 6 T24 6 T36 6 T48 6 V32 H-24 Z" fill="currentColor"/></g></g>
+                  <path d="M12 20.4s-7.4-4.7-9.6-9C.9 8.2 2.9 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 2.9 1.5-1.8 3.1-2.9 5.2-2.9 3.9 0 5.9 3.7 4.4 6.9-2.2 4.3-9.6 9-9.6 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+                <span id="heartCount">24</span>
+              </button>
+              <span class="hint">Click to toggle</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h4>Accordion + Focus Tooltip</h4><p class="desc"><code>0fr→1fr</code> reveal &amp; keyboard-accessible tooltip.</p></div><span class="badge-num">#48/#59</span></div>
+            <div class="stage" style="align-items:stretch;">
+              <div id="acc" class="acc" data-open="false">
+                <button id="accBtn" class="acc-btn" type="button" aria-expanded="false">
+                  <span>Why 150–300 ms?</span><span class="acc-chev" aria-hidden="true">▾</span>
+                </button>
+                <div class="acc-panel"><div class="acc-inner"><div class="acc-copy">Short transitions register as immediate feedback without making repeated interactions feel sluggish.</div></div></div>
+              </div>
+              <div style="display:flex;justify-content:center;padding-top:4px;">
+                <span class="tt-wrap">
+                  <button class="pill-btn" type="button" aria-describedby="tt1">Hover or Tab me</button>
+                  <span id="tt1" class="tt-box" role="tooltip">Works on focus AND hover</span>
+                </span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. AUDIT CHECKLIST -->
+      <section id="a11y" class="section">
+        <div class="sec-head">
+          <h3>6. Complete 60-Item Audit Checklist</h3>
+          <span id="auditCount">0 / 60 checked</span>
+        </div>
+        <div class="audit-toolbar">
+          <div class="filter-pills" id="auditFilters"></div>
+          <button id="auditReset" class="pill-btn" type="button" style="min-height:34px;font-size:12px;">Clear checks</button>
+        </div>
+        <div id="auditGrid" class="audit-grid"></div>
+      </section>
+    </main>
+
+    <!-- Undo Toast -->
+    <div class="toast-host">
+      <div id="toast" class="toast" role="status" aria-live="polite" data-open="false">
+        <span>Draft archived</span>
+        <button id="undoBtn" class="pill-btn primary" type="button" style="min-height:32px;padding:0 12px;font-size:12px;">Undo</button>
+      </div>
+    </div>
+
+    <!-- Command Palette (#18) -->
+    <div id="cmdBackdrop" class="cmd-backdrop" data-open="false" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-modal">
+        <input id="cmdInput" class="cmd-input" type="text" placeholder="Jump to section or toggle setting…" aria-label="Search commands" />
+        <div id="cmdList" class="cmd-list"></div>
+      </div>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+      const osReducedMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let manualReduced = osReducedMQ.matches;
+      const isReduced = () => manualReduced || osReducedMQ.matches;
+      const canFineHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      const motionToggle = document.getElementById("motionToggle");
+      const motionState = document.getElementById("motionState");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeState = document.getElementById("themeState");
+      const magHint = document.getElementById("magHint");
+
+      function syncMotionUI() {
+        root.dataset.reducedMotion = String(manualReduced);
+        motionToggle.setAttribute("aria-pressed", String(manualReduced));
+        motionState.textContent = manualReduced ? "On" : "Off";
+        magHint.textContent = isReduced() ? "Paused — reduced motion on" : canFineHover() ? "Desktop fine pointer + motion" : "Disabled on touch pointer";
+      }
+      syncMotionUI();
+      motionToggle.addEventListener("click", () => { manualReduced = !manualReduced; syncMotionUI(); updateTabPill(activeTabIdx, activeTabIdx, true); });
+      osReducedMQ.addEventListener("change", (e) => { manualReduced = e.matches; syncMotionUI(); });
+
+      function toggleTheme() {
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        themeToggle.setAttribute("aria-pressed", String(next === "light"));
+        themeState.textContent = next === "dark" ? "Dark" : "Light";
+      }
+      themeToggle.addEventListener("click", toggleTheme);
+
+      /* 14. Auto-hiding header */
+      const topbar = document.getElementById("topbar");
+      let lastScrollY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        if (y < 80 || y < lastScrollY) topbar.dataset.hidden = "false";
+        else if (y - lastScrollY > 6) topbar.dataset.hidden = "true";
+        lastScrollY = y;
+      }, { passive: true });
+
+      /* 1. Toggle squash */
+      const squashSwitch = document.getElementById("squashSwitch");
+      const switchLabel = document.getElementById("switchLabel");
+      const switchKnob = squashSwitch.querySelector(".mi-switch__knob");
+      squashSwitch.addEventListener("click", () => {
+        const next = squashSwitch.getAttribute("aria-checked") !== "true";
+        squashSwitch.setAttribute("aria-checked", String(next));
+        switchLabel.textContent = next ? "On" : "Off";
+        if (!isReduced() && switchKnob.animate) {
+          const to = next ? 28 : 0, from = next ? 0 : 28;
+          switchKnob.animate([
+            { transform: `translateX(${from}px) scaleX(1)` },
+            { transform: `translateX(${(from + to) / 2}px) scaleX(1.32)`, offset: 0.45 },
+            { transform: `translateX(${to}px) scaleX(1)` },
+          ], { duration: 280, easing: "cubic-bezier(0.34, 1.48, 0.64, 1)" });
+        }
+      });
+
+      /* 2. Hold to confirm */
+      const holdBtn = document.getElementById("holdBtn");
+      const holdLabel = document.getElementById("holdLabel");
+      const holdHint = document.getElementById("holdHint");
+      const holdReset = document.getElementById("holdReset");
+      let holdTimer = null;
+      const cancelHold = (msg) => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; if (msg) holdHint.textContent = "Released early — canceled"; }
+        if (holdBtn.dataset.state !== "done") { holdBtn.dataset.state = "idle"; holdLabel.textContent = "Hold to delete"; }
+      };
+      const startHold = () => {
+        if (holdBtn.dataset.state !== "idle") return;
+        holdBtn.dataset.state = "holding"; holdLabel.textContent = "Keep holding…";
+        holdTimer = setTimeout(() => {
+          holdTimer = null; holdBtn.dataset.state = "done"; holdLabel.textContent = "Deleted";
+          holdHint.textContent = "Confirmed after 1.2s"; holdReset.hidden = false;
+        }, 1200);
+      };
+      holdBtn.addEventListener("pointerdown", (e) => { if (e.button === 0) { holdBtn.setPointerCapture(e.pointerId); startHold(); } });
+      holdBtn.addEventListener("pointerup", () => cancelHold(true));
+      holdBtn.addEventListener("pointercancel", () => cancelHold(true));
+      holdBtn.addEventListener("blur", () => cancelHold(true));
+      holdBtn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); startHold(); } });
+      holdBtn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") cancelHold(true); });
+      holdReset.addEventListener("click", () => { holdBtn.dataset.state = "idle"; holdLabel.textContent = "Hold to delete"; holdHint.textContent = "Hold 1.2s (Space/Enter supported)"; holdReset.hidden = true; });
+
+      /* 3. Magnetic button */
+      const magBtn = document.getElementById("magBtn");
+      const magLabel = document.getElementById("magLabel");
+      const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+      magBtn.addEventListener("pointermove", (e) => {
+        if (isReduced() || !canFineHover()) return;
+        const r = magBtn.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        magBtn.classList.add("free");
+        magBtn.style.transform = `translate3d(${clamp(dx * 0.22, 10)}px, ${clamp(dy * 0.22, 10)}px, 0)`;
+        magLabel.style.transform = `translate3d(${clamp(dx * 0.14, 6)}px, ${clamp(dy * 0.14, 6)}px, 0)`;
+      });
+      magBtn.addEventListener("pointerleave", () => { magBtn.classList.remove("free"); magBtn.style.transform = ""; magLabel.style.transform = ""; });
+
+      /* 4. Button to progress */
+      const progBtn = document.getElementById("progBtn");
+      const progLabel = document.getElementById("progLabel");
+      const progHint = document.getElementById("progHint");
+      let progTimer = null;
+      progBtn.addEventListener("click", () => {
+        if (progBtn.dataset.state !== "idle") return;
+        let pct = 0;
+        progBtn.dataset.state = "loading"; progBtn.setAttribute("aria-busy", "true"); progBtn.style.setProperty("--p", "0");
+        progLabel.textContent = "Uploading… 0%"; progHint.textContent = "Locked against double-submit";
+        clearInterval(progTimer);
+        progTimer = setInterval(() => {
+          pct = Math.min(100, pct + 10);
+          progBtn.style.setProperty("--p", String(pct / 100)); progLabel.textContent = `Uploading… ${pct}%`;
+          if (pct >= 100) {
+            clearInterval(progTimer); progBtn.dataset.state = "done"; progBtn.setAttribute("aria-busy", "false");
+            progLabel.textContent = "Exported ✓"; progHint.textContent = "Returning to idle…";
+            setTimeout(() => { progBtn.dataset.state = "idle"; progBtn.style.setProperty("--p", "0"); progLabel.textContent = "Export report"; progHint.textContent = "Fixed width prevents layout shift"; }, 1300);
+          }
+        }, 100);
+      });
+
+      /* 8. Copy -> Copied */
+      const copyBtn = document.getElementById("copyBtn");
+      copyBtn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText("npx skills add ui-micro-interactions"); } catch {}
+        copyBtn.textContent = "Copied ✓";
+        setTimeout(() => { copyBtn.textContent = "Copy CLI command"; }, 1700);
+      });
+
+      /* 9 & 10. Slider & rolling qty */
+      const rangeInput = document.getElementById("rangeInput");
+      const sliderVal = document.getElementById("sliderVal");
+      rangeInput.addEventListener("input", () => { sliderVal.textContent = `${rangeInput.value}%`; });
+
+      const qtyVal = document.getElementById("qtyVal");
+      let qty = 3;
+      function stepQty(delta) {
+        const next = Math.max(0, qty + delta);
+        if (next === qty) return;
+        qty = next; qtyVal.textContent = String(qty);
+        if (!isReduced() && qtyVal.animate) {
+          qtyVal.animate([{ transform: `translateY(${delta > 0 ? 12 : -12}px)`, opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 190, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        }
+      }
+      document.getElementById("qtyMinus").addEventListener("click", () => stepQty(-1));
+      document.getElementById("qtyPlus").addEventListener("click", () => stepQty(1));
+
+      /* 11. Tab pill glide */
+      const tabsBar = document.getElementById("tabsBar");
+      const tabsPill = document.getElementById("tabsPill");
+      const tabBtns = Array.from(tabsBar.querySelectorAll(".tab-btn"));
+      let activeTabIdx = 0;
+      function updateTabPill(prev, next, instant) {
+        const c = tabsBar.getBoundingClientRect(), t = tabBtns[next].getBoundingClientRect();
+        const right = next >= prev;
+        if (instant || isReduced()) tabsPill.style.transition = "none";
+        else {
+          tabsPill.style.transition = "";
+          tabsPill.style.setProperty("--left-tr", right ? "var(--mi-pill-trail)" : "var(--mi-pill-lead)");
+          tabsPill.style.setProperty("--right-tr", right ? "var(--mi-pill-lead)" : "var(--mi-pill-trail)");
+        }
+        tabsPill.style.left = `${t.left - c.left}px`;
+        tabsPill.style.right = `${c.right - t.right}px`;
+        if (instant || isReduced()) { void tabsPill.offsetWidth; tabsPill.style.transition = ""; }
+      }
+      const selectTab = (n) => {
+        const p = activeTabIdx; activeTabIdx = n;
+        tabBtns.forEach((b, i) => { b.setAttribute("aria-selected", String(i === n)); b.tabIndex = i === n ? 0 : -1; });
+        updateTabPill(p, n, false);
+      };
+      tabBtns.forEach((b, i) => {
+        b.addEventListener("click", () => selectTab(i));
+        b.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") { e.preventDefault(); const n = (i + 1) % tabBtns.length; selectTab(n); tabBtns[n].focus(); }
+          if (e.key === "ArrowLeft") { e.preventDefault(); const n = (i - 1 + tabBtns.length) % tabBtns.length; selectTab(n); tabBtns[n].focus(); }
+        });
+      });
+      new ResizeObserver(() => updateTabPill(activeTabIdx, activeTabIdx, true)).observe(tabsBar);
+      requestAnimationFrame(() => updateTabPill(0, 0, true));
+
+      /* 12. Origin-aware menus */
+      let openMenu = null, openTrig = null;
+      const closeMenus = (restore) => {
+        if (!openMenu) return;
+        openMenu.dataset.open = "false"; openTrig.setAttribute("aria-expanded", "false");
+        const prev = openTrig; openMenu = null; openTrig = null;
+        if (restore && prev) prev.focus();
+      };
+      document.querySelectorAll(".menu-trigger").forEach((btn) => {
+        const m = document.getElementById(btn.getAttribute("aria-controls"));
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const was = openMenu === m; closeMenus(false);
+          if (!was) { m.dataset.open = "true"; btn.setAttribute("aria-expanded", "true"); openMenu = m; openTrig = btn; }
+        });
+        m.addEventListener("click", (e) => { if (e.target.closest(".menu-item")) closeMenus(true); });
+      });
+      document.addEventListener("click", () => closeMenus(false));
+
+      /* 13. Search expand */
+      const searchExpand = document.getElementById("searchExpand");
+      const searchToggle = document.getElementById("searchToggle");
+      const searchInput = document.getElementById("searchInput");
+      const setSearch = (open, focusBtn) => {
+        searchExpand.dataset.open = String(open); searchToggle.setAttribute("aria-expanded", String(open));
+        if (open) setTimeout(() => searchInput.focus({ preventScroll: true }), isReduced() ? 0 : 80);
+        else if (focusBtn) searchToggle.focus();
+      };
+      searchToggle.addEventListener("click", () => setSearch(searchExpand.dataset.open !== "true", false));
+      searchInput.addEventListener("keydown", (e) => { if (e.key === "Escape" && !searchInput.value.trim()) setSearch(false, true); });
+      searchInput.addEventListener("blur", () => { if (!searchInput.value.trim()) setSearch(false, false); });
+
+      /* Forms (#21–30) */
+      const emailInput = document.getElementById("emailInput");
+      const emailErr = document.getElementById("emailErr");
+      const emailField = document.getElementById("emailField");
+      const pwInput = document.getElementById("pwInput");
+      const pwToggle = document.getElementById("pwToggle");
+      const rLen = document.getElementById("rLen"), rNum = document.getElementById("rNum");
+      const checkEmail = () => {
+        const v = emailInput.value.trim();
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        emailErr.textContent = ok ? "" : "Enter a valid email like name@company.com";
+        return ok;
+      };
+      emailInput.addEventListener("blur", checkEmail);
+      emailInput.addEventListener("input", () => { if (emailErr.textContent) checkEmail(); });
+      pwToggle.addEventListener("click", () => {
+        const show = pwInput.type === "password";
+        pwInput.type = show ? "text" : "password";
+        pwToggle.textContent = show ? "Hide" : "Show";
+        pwToggle.setAttribute("aria-pressed", String(show));
+        pwToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      });
+      pwInput.addEventListener("input", () => {
+        const v = pwInput.value;
+        const okLen = v.length >= 8, okNum = /\d/.test(v);
+        rLen.dataset.ok = String(okLen); rLen.textContent = `${okLen ? "✓" : "○"} At least 8 characters`;
+        rNum.dataset.ok = String(okNum); rNum.textContent = `${okNum ? "✓" : "○"} Contains a number`;
+      });
+      document.getElementById("demoForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!checkEmail()) {
+          emailField.classList.remove("shake"); void emailField.offsetWidth; emailField.classList.add("shake");
+          emailInput.focus();
+        } else { emailErr.textContent = ""; emailErr.style.color = "var(--success)"; emailErr.textContent = "Looks good — ready to submit ✓"; setTimeout(() => { emailErr.style.color = ""; emailErr.textContent = ""; }, 2000); }
+      });
+
+      /* 28/29. Autosave & counter */
+      const bioInput = document.getElementById("bioInput");
+      const saveStatus = document.getElementById("saveStatus");
+      const charCount = document.getElementById("charCount");
+      let saveTimer = null;
+      bioInput.addEventListener("input", () => {
+        const len = bioInput.value.length;
+        charCount.textContent = `${len} / 80`;
+        charCount.style.color = len >= 65 ? "var(--warn)" : "";
+        saveStatus.textContent = "Saving…";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => { saveStatus.textContent = "Saved just now ✓"; }, 600);
+      });
+
+      /* 31. Skeleton */
+      const handoffWrap = document.getElementById("handoffWrap");
+      let skTimer = null;
+      const runSk = () => {
+        clearTimeout(skTimer); handoffWrap.dataset.loaded = "false"; handoffWrap.setAttribute("aria-busy", "true");
+        skTimer = setTimeout(() => { handoffWrap.dataset.loaded = "true"; handoffWrap.setAttribute("aria-busy", "false"); }, 950);
+      };
+      document.getElementById("replaySk").addEventListener("click", runSk);
+      runSk();
+
+      /* 34. Undo toast */
+      const toast = document.getElementById("toast");
+      const draftState = document.getElementById("draftState");
+      let toastTimer = null;
+      document.getElementById("archiveBtn").addEventListener("click", () => {
+        draftState.textContent = "Status: Archived";
+        toast.dataset.open = "true";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.dataset.open = "false"; }, 5000);
+      });
+      document.getElementById("undoBtn").addEventListener("click", () => {
+        draftState.textContent = "Status: Active draft (restored)";
+        toast.dataset.open = "false"; clearTimeout(toastTimer);
+      });
+
+      /* 37. Offline/Online banner */
+      const netBanner = document.getElementById("netBanner");
+      document.getElementById("simOffline").addEventListener("click", () => {
+        netBanner.dataset.mode = "offline"; netBanner.textContent = "You're offline — changes will sync when reconnected.";
+      });
+      document.getElementById("simOnline").addEventListener("click", () => {
+        netBanner.dataset.mode = "online"; netBanner.textContent = "Back online ✓";
+        setTimeout(() => { if (netBanner.dataset.mode === "online") netBanner.dataset.mode = "hidden"; }, 2200);
+      });
+
+      /* 41. Velocity tilt */
+      const tiltCard = document.getElementById("tiltCard");
+      const tiltReadout = document.getElementById("tiltReadout");
+      let dragging = false, startX = 0, lastX = 0, lastT = 0, posX = 0, targetTilt = 0, curTilt = 0, raf = 0;
+      const tick = () => {
+        if (!dragging) { posX *= 0.78; targetTilt *= 0.8; }
+        curTilt += (targetTilt - curTilt) * 0.24;
+        const shown = isReduced() ? 0 : curTilt;
+        tiltCard.style.transform = `translate3d(${posX}px, 0, 0) rotate(${shown}deg)`;
+        tiltReadout.textContent = `Tilt: ${shown.toFixed(1)}°`;
+        if (dragging || Math.abs(posX) > 0.25 || Math.abs(shown) > 0.08) raf = requestAnimationFrame(tick);
+        else { posX = 0; curTilt = 0; targetTilt = 0; tiltCard.style.transform = ""; tiltReadout.textContent = "Tilt: 0.0°"; raf = 0; }
+      };
+      tiltCard.addEventListener("pointerdown", (e) => { dragging = true; startX = e.clientX - posX; lastX = e.clientX; lastT = performance.now(); tiltCard.setPointerCapture(e.pointerId); if (!raf) raf = requestAnimationFrame(tick); });
+      tiltCard.addEventListener("pointermove", (e) => { if (!dragging) return; const now = performance.now(); const vx = (e.clientX - lastX) / Math.max(now - lastT, 1); posX = clamp(e.clientX - startX, 82); targetTilt = clamp(vx * 11, 12); lastX = e.clientX; lastT = now; });
+      const endTilt = () => { dragging = false; if (!raf) raf = requestAnimationFrame(tick); };
+      tiltCard.addEventListener("pointerup", endTilt); tiltCard.addEventListener("pointercancel", endTilt);
+
+      /* 42. Liquid heart */
+      const heartBtn = document.getElementById("heartBtn");
+      const heartCount = document.getElementById("heartCount");
+      let likes = 24;
+      heartBtn.addEventListener("click", () => {
+        const liked = heartBtn.getAttribute("aria-pressed") !== "true";
+        heartBtn.setAttribute("aria-pressed", String(liked));
+        likes += liked ? 1 : -1; heartCount.textContent = String(likes);
+        heartBtn.classList.remove("sloshing");
+        if (liked && !isReduced()) { void heartBtn.offsetWidth; heartBtn.classList.add("sloshing"); }
+      });
+
+      /* 48. Accordion */
+      const acc = document.getElementById("acc"), accBtn = document.getElementById("accBtn");
+      accBtn.addEventListener("click", () => {
+        const open = acc.dataset.open !== "true";
+        acc.dataset.open = String(open); accBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      /* 18. Command palette */
+      const cmdBackdrop = document.getElementById("cmdBackdrop");
+      const cmdInput = document.getElementById("cmdInput");
+      const cmdList = document.getElementById("cmdList");
+      const commands = [
+        { label: "Jump to Buttons & Controls", hint: "#1–10", run: () => location.hash = "#buttons" },
+        { label: "Jump to Navigation & Menus", hint: "#11–20", run: () => location.hash = "#nav" },
+        { label: "Jump to Forms", hint: "#21–30", run: () => location.hash = "#forms" },
+        { label: "Jump to Loading & Feedback", hint: "#31–40", run: () => location.hash = "#loading" },
+        { label: "Jump to Gestures & Delight", hint: "#41–50", run: () => location.hash = "#delight" },
+        { label: "Jump to 60-Item Audit Checklist", hint: "#1–60", run: () => location.hash = "#a11y" },
+        { label: "Toggle Dark / Light Theme", hint: "#50", run: toggleTheme },
+        { label: "Toggle Reduced Motion", hint: "#51", run: () => motionToggle.click() },
+      ];
+      function renderCmd(q = "") {
+        const hits = commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
+        cmdList.innerHTML = hits.length
+          ? hits.map((c, i) => `<button class="cmd-item" type="button" data-i="${i}"><span>${c.label}</span><span style="color:var(--muted);font-family:var(--mono);font-size:11px;">${c.hint}</span></button>`).join("")
+          : `<div style="padding:14px;color:var(--muted);font-size:13px;">No matching commands</div>`;
+        cmdList.querySelectorAll(".cmd-item").forEach((el, i) => {
+          el.addEventListener("click", () => { hits[i].run(); setCmd(false); });
+        });
+      }
+      const setCmd = (open) => {
+        cmdBackdrop.dataset.open = String(open);
+        if (open) { cmdInput.value = ""; renderCmd(""); setTimeout(() => cmdInput.focus(), 20); }
+      };
+      document.getElementById("cmdOpenBtn").addEventListener("click", () => setCmd(true));
+      cmdBackdrop.addEventListener("click", (e) => { if (e.target === cmdBackdrop) setCmd(false); });
+      cmdInput.addEventListener("input", () => renderCmd(cmdInput.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setCmd(cmdBackdrop.dataset.open !== "true"); }
+        if (e.key === "Escape") { closeMenus(true); setCmd(false); }
+      });
+
+      /* 60-Item Audit Checklist */
+      const ITEMS = [
+        [1,"Buttons","Toggle squash: knob stretches as it slides"],[2,"Buttons","Hold to confirm destructive actions"],
+        [3,"Buttons","Magnetic buttons leaning toward cursor"],[4,"Buttons","Button morphs into progress bar"],
+        [5,"Buttons","Press feedback: slight scale-down on tap"],[6,"Buttons","Success checkmark after submitting"],
+        [7,"Buttons","Disable buttons while processing"],[8,"Buttons","Copy button changes to \"Copied\""],
+        [9,"Buttons","Slider shows value while dragging"],[10,"Buttons","Quantity numbers roll up or down"],
+        [11,"Navigation","Tab pill glides between tabs"],[12,"Navigation","Menus open from trigger button"],
+        [13,"Navigation","Search icon expands into a field"],[14,"Navigation","Header hides on scroll down, returns up"],
+        [15,"Navigation","Active section highlights on scroll"],[16,"Navigation","Breadcrumbs for deep pages"],
+        [17,"Navigation","Back navigation restores scroll position"],[18,"Navigation","Command palette for power users"],
+        [19,"Navigation","Bottom sheets swipe to dismiss"],[20,"Navigation","Shared element card-to-detail transition"],
+        [21,"Forms","Inline validation after leaving field"],[22,"Forms","Error messages explain the fix"],
+        [23,"Forms","Floating labels stay visible"],[24,"Forms","Show/hide password toggle"],
+        [25,"Forms","Live password requirement checklist"],[26,"Forms","Right mobile keyboard per input"],
+        [27,"Forms","Autofill and input masks"],[28,"Forms","Autosave with \"Saved\" indicator"],
+        [29,"Forms","Character counter near limit"],[30,"Forms","Gentle shake on invalid submission"],
+        [31,"Loading","Skeletons fade into content"],[32,"Loading","Optimistic updates for likes/saves"],
+        [33,"Loading","Real progress percentages"],[34,"Loading","Undo in toast messages"],
+        [35,"Loading","Helpful empty states with next action"],[36,"Loading","Error screens with retry button"],
+        [37,"Loading","Offline and reconnected banners"],[38,"Loading","Blurred image placeholders"],
+        [39,"Loading","Pull to refresh"],[40,"Loading","Animated notification badges"],
+        [41,"Delight","Draggable items tilt with speed"],[42,"Delight","Liquid-fill favourite heart"],
+        [43,"Delight","Swipe actions on list rows"],[44,"Delight","Drag to reorder making room"],
+        [45,"Delight","Long-press previews"],[46,"Delight","Haptics for key actions"],
+        [47,"Delight","Confetti for major milestones only"],[48,"Delight","Smooth accordion expansion"],
+        [49,"Delight","Card lift on hover"],[50,"Delight","Animated light/dark theme switch"],
+        [51,"Accessibility","Respect reduced-motion settings"],[52,"Accessibility","Visible keyboard focus rings"],
+        [53,"Accessibility","Touch targets 44–48 px"],[54,"Accessibility","Strong text contrast (WCAG AA)"],
+        [55,"Accessibility","Don't rely on colour alone"],[56,"Accessibility","Screen reader labels on icon buttons"],
+        [57,"Accessibility","Full keyboard navigation"],[58,"Accessibility","Text scales without breaking layouts"],
+        [59,"Accessibility","Tooltips on focus as well as hover"],[60,"Accessibility","Keep most transitions 150–300 ms"],
+      ];
+      const STORE_KEY = "mi-audit-60-v1";
+      let checked = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
+      let catFilter = "All";
+      const cats = ["All", "Buttons", "Navigation", "Forms", "Loading", "Delight", "Accessibility"];
+      const auditFilters = document.getElementById("auditFilters");
+      const auditGrid = document.getElementById("auditGrid");
+      const auditCount = document.getElementById("auditCount");
+
+      function renderAudit() {
+        auditCount.textContent = `${checked.size} / 60 checked`;
+        auditFilters.innerHTML = cats.map((c) => `<button class="pill-btn" type="button" style="min-height:34px;font-size:12px;" aria-pressed="${catFilter === c}" data-c="${c}">${c}</button>`).join("");
+        auditFilters.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { catFilter = b.dataset.c; renderAudit(); }));
+        const shown = catFilter === "All" ? ITEMS : ITEMS.filter((x) => x[1] === catFilter);
+        auditGrid.innerHTML = shown.map(([n, cat, text]) => `
+          <label class="audit-row" data-checked="${checked.has(n)}">
+            <input type="checkbox" ${checked.has(n) ? "checked" : ""} data-n="${n}" />
+            <div><span class="t">${text}</span><small>#${n} · ${cat}</small></div>
+          </label>`).join("");
+        auditGrid.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => {
+          const n = Number(inp.dataset.n);
+          if (inp.checked) checked.add(n); else checked.delete(n);
+          localStorage.setItem(STORE_KEY, JSON.stringify([...checked]));
+          inp.closest(".audit-row").dataset.checked = String(inp.checked);
+          auditCount.textContent = `${checked.size} / 60 checked`;
+        }));
+      }
+      document.getElementById("auditReset").addEventListener("click", () => {
+        checked.clear(); localStorage.removeItem(STORE_KEY); renderAudit();
+      });
+      renderAudit();
+    </script>
+  </body>
+</html>
